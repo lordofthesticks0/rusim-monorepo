@@ -1,0 +1,385 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    @font-face {
+      font-family: "Chivo Mono";
+      src: url("assets/fonts/ChivoMono-Variable.woff2") format("woff2");
+      font-weight: 400 500;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .frame {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .lead line {
+      stroke: #000;
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lead circle {
+      fill: #000;
+    }
+    .link {
+      fill: none;
+      stroke: #000;
+      stroke-width: 3;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lbl {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .mono {
+      font-family: "Chivo Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .sect {
+      position: absolute;
+      left: 96px;
+      top: 846px;
+      padding: 12px 28px 16px;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .card {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+    }
+    .card-l {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 16px;
+      text-align: center;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .row {
+      position: absolute;
+      left: 180px;
+      width: 250px;
+      height: 32px;
+      background: #f7f7f5;
+      border: 1px solid #000;
+      border-radius: 4px;
+    }
+    .row::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      top: 13px;
+      width: 150px;
+      height: 4px;
+      background: #666662;
+      border-radius: 2px;
+    }
+    #imp-bath-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #imp-probes-img {
+      position: absolute;
+      left: 0;
+      top: -200px;
+      width: 1920px;
+      height: 1592px;
+    }
+    #imp-diag-in {
+      position: absolute;
+      inset: 0;
+    }
+    #imp-diag-in img {
+      position: absolute;
+      left: -403.2px;
+      top: -139.2px;
+      width: 1920px;
+      height: 1080px;
+    }
+    #imp-diag-in svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    #imp-bench-in {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1440px;
+    }
+    #imp-bench-in img {
+      width: 1920px;
+      height: 1440px;
+      display: block;
+    }
+    #imp-login {
+      position: absolute;
+      left: 1418px;
+      top: 350px;
+      width: 264px;
+      text-align: center;
+      font-size: 30px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+  </style>
+
+  <div id="root" data-composition-id="implementasi" data-width="1920" data-height="1080">
+    <!-- 0–15: the node in the water bath; the camera moves from the sensor box down to the bottles. -->
+    <div id="imp-s-bath" class="shot clip" data-start="0" data-duration="15" data-track-index="0">
+      <img id="imp-bath-img" src="assets/photos/bath.jpg" alt="Node sensor di water bath" />
+      <div id="imp-sect" class="sect">Implementasi sistem</div>
+    </div>
+
+    <!-- 15–25: pH and temperature probes in the liquid. -->
+    <div id="imp-s-probes" class="shot clip" data-start="15" data-duration="10" data-track-index="0">
+      <img id="imp-probes-img" src="assets/photos/probes.jpg" alt="Probe pH dan probe suhu di dalam cairan" />
+      <svg class="stage lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="imp-e201-ln" pathLength="1" x1="1609" y1="390" x2="1500" y2="390" />
+        <circle id="imp-e201-dot" cx="1609" cy="390" r="4" />
+        <line id="imp-ds18-ln" pathLength="1" x1="1742" y1="686" x2="1500" y2="700" />
+        <circle id="imp-ds18-dot" cx="1742" cy="686" r="4" />
+      </svg>
+      <div id="imp-e201" class="lbl mono" style="right: 420px; top: 362px">E201C</div>
+      <div id="imp-ds18" class="lbl mono" style="right: 420px; top: 672px">DS18B20</div>
+    </div>
+
+    <!-- 25–35: the team's sensor diagram, cropped to its drawing (964 x 667 at 1.2x). The accent box
+         moves from gas sensor to gas sensor (coordinates in the crop). -->
+    <div id="imp-s-diagram" class="shot clip" data-start="25" data-duration="10" data-track-index="0">
+      <div class="frame" style="left: 380px; top: 99px; width: 1159px; height: 802px">
+        <div id="imp-diag-in">
+          <img src="assets/photos/sensor-diagram.jpg" alt="Diagram sensor buatan tim" />
+          <svg viewBox="0 0 964 667" preserveAspectRatio="none" aria-hidden="true">
+            <rect id="imp-hl" x="512" y="130" width="87" height="22" rx="3" fill="none"
+              stroke="#2563eb" stroke-width="3" vector-effect="non-scaling-stroke" opacity="0" />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- 35–67: the WT32 stays on the left. QR login (35–47), the queue (47–55), the cloud (55–67). -->
+    <div id="imp-s-net" class="shot clip" data-start="35" data-duration="32" data-track-index="0">
+      <svg class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+        <path id="imp-cable" class="link" pathLength="1" d="M 450 494 H 560 V 1080" />
+        <path id="imp-qrlink" class="link" pathLength="1" d="M 860 535 C 1100 535, 1200 540, 1400 540" />
+        <path id="imp-up" class="link" pathLength="1" d="M 450 494 H 1920" />
+        <path id="imp-cut" d="M 450 494 H 1920" fill="none" stroke="#d92d20" stroke-width="3" stroke-dasharray="14 10" opacity="0" />
+        <path id="imp-f1" class="link" pathLength="1" d="M 450 494 H 780" />
+        <path id="imp-f2" class="link" pathLength="1" d="M 1220 494 H 1300" />
+      </svg>
+
+      <div id="imp-wt32" class="card" style="left: 140px; top: 394px; width: 330px; height: 200px">
+        <svg width="330" height="200" viewBox="0 0 330 200" aria-hidden="true" style="position: absolute; left: 0; top: 0">
+          <rect x="24" y="28" width="196" height="100" rx="4" fill="#fff" stroke="#000" stroke-width="3" />
+          <rect x="44" y="48" width="56" height="56" rx="2" fill="#fff" stroke="#000" stroke-width="3" />
+          <path d="M 120 52 H 196 M 120 76 H 196 M 120 100 H 176" stroke="#000" stroke-width="3" />
+          <!-- RJ45 jack on the right edge -->
+          <rect x="240" y="68" width="70" height="64" rx="3" fill="#fff" stroke="#000" stroke-width="3" />
+          <path d="M 258 120 V 104 H 268 V 96 H 282 V 104 H 292 V 120 Z" fill="none" stroke="#000" stroke-width="3" />
+        </svg>
+        <div id="imp-wt32-l" class="card-l mono">WT32-ETH01</div>
+      </div>
+      <svg class="stage lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="imp-rj45-ln" pathLength="1" x1="415" y1="462" x2="415" y2="386" />
+        <circle id="imp-rj45-dot" cx="415" cy="462" r="4" />
+        <line id="imp-ram-ln" pathLength="1" x1="452" y1="820" x2="500" y2="820" />
+        <circle id="imp-ram-dot" cx="452" cy="820" r="4" />
+        <line id="imp-react-ln" pathLength="1" x1="1340" y1="608" x2="1340" y2="640" />
+        <circle id="imp-react-dot" cx="1340" cy="608" r="4" />
+      </svg>
+      <div id="imp-rj45" class="lbl mono" style="left: 360px; top: 330px">RJ45</div>
+
+      <!-- QR login -->
+      <div id="imp-disp" class="frame" style="left: 640px; top: 352px; width: 562px; height: 338px">
+        <img src="assets/ui/ui-01-setup.png" alt="Layar kode QR display" style="width: 560px; height: 336px; display: block" />
+      </div>
+      <svg id="imp-phone" class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+        <rect x="1400" y="250" width="300" height="580" rx="36" fill="#fff" stroke="#000" stroke-width="3" />
+        <rect x="1418" y="300" width="264" height="480" rx="6" fill="#fff" stroke="#e3e3de" stroke-width="1" />
+        <rect x="1440" y="520" width="220" height="36" rx="4" fill="#f7f7f5" stroke="#e3e3de" stroke-width="1" />
+        <rect x="1440" y="572" width="220" height="36" rx="4" fill="#f7f7f5" stroke="#e3e3de" stroke-width="1" />
+        <rect x="1440" y="630" width="220" height="44" rx="4" fill="#000" />
+      </svg>
+      <div id="imp-login">halaman login WT32</div>
+
+      <!-- Queue in the WT32's RAM while the link is down -->
+      <div id="imp-ram-box" class="card" style="left: 160px; top: 690px; width: 292px; height: 266px"></div>
+      <div id="imp-ram" class="lbl mono" style="left: 500px; top: 792px">RAM</div>
+      <div id="imp-row-1" class="row" style="top: 906px"></div>
+      <div id="imp-row-2" class="row" style="top: 862px"></div>
+      <div id="imp-row-3" class="row" style="top: 818px"></div>
+      <div id="imp-row-4" class="row" style="top: 774px"></div>
+      <div id="imp-row-5" class="row" style="top: 730px"></div>
+
+      <!-- Cloud side -->
+      <div id="imp-supa" class="card" style="left: 780px; top: 419px; width: 440px; height: 150px">
+        <div id="imp-supa-l" class="card-l" style="bottom: 52px; font-size: 32px; font-weight: 500">Supabase · PostgreSQL</div>
+      </div>
+      <div id="imp-dash" class="frame" style="left: 1300px; top: 380px; width: 402px; height: 230px">
+        <img src="assets/ui/dashboard.png" alt="Dashboard web" style="width: 400px; height: 228px; display: block; object-fit: cover; object-position: 50% 0%" />
+      </div>
+      <div id="imp-react" class="lbl" style="left: 1300px; top: 640px">React + TypeScript · Vite</div>
+      <div id="imp-netlify" class="lbl" style="left: 1300px; top: 722px">Netlify</div>
+    </div>
+
+    <!-- 67–90: the bench; creep, then push into the display screen until it fills the frame. -->
+    <div id="imp-s-bench" class="shot clip" data-start="67" data-duration="23" data-track-index="0">
+      <div id="imp-bench-in"><img src="assets/photos/bench.jpg" alt="Display dalam casing dan node di meja kerja" /></div>
+      <svg class="stage lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="imp-sunton-ln" pathLength="1" x1="470" y1="380" x2="470" y2="210" />
+        <circle id="imp-sunton-dot" cx="470" cy="380" r="4" />
+        <line id="imp-lvgl-ln" pathLength="1" x1="860" y1="450" x2="980" y2="330" />
+        <circle id="imp-lvgl-dot" cx="860" cy="450" r="4" />
+      </svg>
+      <div id="imp-sunton" class="lbl mono" style="left: 140px; top: 152px">Sunton ESP32-8048S050C · 800 × 480</div>
+      <div id="imp-lvgl" class="lbl mono" style="left: 980px; top: 302px">LVGL 9.6</div>
+      <div id="imp-demo" class="sect">Demonstrasi sistem</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut", OUT = "power2.in";
+      function wipe(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.3, ease: IN }, t);
+      }
+      function draw(sel, t, d) {
+        tl.fromTo(sel, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d || 0.6, ease: MOVE }, t);
+      }
+      function label(id, t) {
+        tl.fromTo("#" + id + "-dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: IN }, t - 0.4);
+        draw("#" + id + "-ln", t - 0.4, 0.4);
+        wipe("#" + id, t);
+      }
+      function section(sel, t, hold) {
+        wipe(sel, t, 0.467);
+        tl.to(sel, { clipPath: "inset(-10% 0% -10% 100%)", duration: 0.333, ease: OUT }, t + 0.467 + (hold || 2.2));
+      }
+      function hide(sels, t) {
+        tl.to(sels, { opacity: 0, duration: 0.33, ease: OUT }, t);
+      }
+      // Camera on a photo layer scaled about its top-left: (cx, cy) in layer pixels at frame centre.
+      function cam(cx, cy, s) {
+        return { x: 960 - s * cx, y: 540 - s * cy, scale: s };
+      }
+
+      // ---- 0–15 bath: from the sensor box down to the bottles ----
+      tl.fromTo("#imp-bath-img", Object.assign(cam(948, 420, 1.3), { transformOrigin: "0px 0px" }),
+        Object.assign(cam(948, 420, 1.3), { duration: 5.5, ease: "none" }), 0);
+      tl.to("#imp-bath-img", Object.assign(cam(960, 720, 1.5), { duration: 1.5, ease: MOVE }), 5.5);
+      tl.to("#imp-bath-img", Object.assign(cam(960, 720, 1.56), { duration: 8.0, ease: "sine.inOut" }), 7.0);
+      section("#imp-sect", 0.5);
+
+      // ---- 15–25 probes ----
+      tl.fromTo("#imp-probes-img", { scale: 1, transformOrigin: "1680px 700px" }, { scale: 1.06, duration: 10, ease: "sine.inOut" }, 15);
+      label("imp-e201", 16.5);
+      label("imp-ds18", 18.0);
+
+      // ---- 25–35 sensor diagram: CO2 (28.5) -> CH4 (29.5) -> pressure (30.5) ----
+      tl.fromTo("#imp-diag-in", { scale: 1, transformOrigin: "50% 40%" }, { scale: 1.04, duration: 10, ease: "sine.inOut" }, 25);
+      tl.fromTo("#imp-hl", { opacity: 0 }, { opacity: 1, duration: 0.2, ease: IN }, 28.5);
+      tl.to("#imp-hl", { attr: { x: 645, width: 89 }, duration: 0.5, ease: MOVE }, 29.5);
+      tl.to("#imp-hl", { attr: { x: 597, width: 50 }, duration: 0.5, ease: MOVE }, 30.5);
+
+      // ---- 35–47 WT32, Ethernet and the QR login ----
+      wipe("#imp-wt32", 35.3, 0.4);
+      draw("#imp-cable", 35.6, 0.6);
+      wipe("#imp-wt32-l", 36.0);
+      label("imp-rj45", 37.5);
+      wipe("#imp-disp", 38.5, 0.5);
+      tl.fromTo("#imp-phone", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: IN }, 40.0);
+      draw("#imp-qrlink", 40.3, 0.6);
+      wipe("#imp-login", 41.0);
+      hide(["#imp-disp", "#imp-phone", "#imp-qrlink", "#imp-login", "#imp-rj45", "#imp-rj45-ln", "#imp-rj45-dot", "#imp-cable"], 46.6);
+
+      // ---- 47–55 the link drops; rows wait in RAM, then leave when it heals ----
+      draw("#imp-up", 47.0, 0.6);
+      tl.to("#imp-up", { opacity: 0, duration: 0.15 }, 47.8);
+      tl.to("#imp-cut", { opacity: 1, duration: 0.15 }, 47.8);
+      tl.fromTo("#imp-ram-box", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: IN }, 47.6);
+      label("imp-ram", 48.0);
+      for (let i = 1; i <= 5; i++) {
+        tl.fromTo("#imp-row-" + i, { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.25, ease: IN }, 48.5 + (i - 1) * 0.8);
+      }
+      tl.to("#imp-cut", { opacity: 0, duration: 0.15 }, 52.6);
+      tl.to("#imp-up", { opacity: 1, duration: 0.15 }, 52.6);
+      for (let i = 1; i <= 5; i++) {
+        const rowY = [906, 862, 818, 774, 730][i - 1] + 16;
+        tl.to("#imp-row-" + i, { x: 1600, y: 494 - rowY, opacity: 0, duration: 0.8, ease: "power2.in" }, 53.0 + (5 - i) * 0.12);
+      }
+      hide(["#imp-ram-box", "#imp-ram", "#imp-ram-ln", "#imp-ram-dot"], 54.6);
+
+      // ---- 55–67 cloud: Supabase (56.0), dashboard, React (61.0), Netlify (63.0) ----
+      tl.to("#imp-up", { opacity: 0, duration: 0.2 }, 54.8);
+      draw("#imp-f1", 55.0, 0.5);
+      tl.fromTo("#imp-supa", { x: 200, opacity: 0 }, { x: 0, opacity: 1, duration: 0.5, ease: IN }, 55.2);
+      wipe("#imp-supa-l", 56.0);
+      draw("#imp-f2", 59.6, 0.4);
+      wipe("#imp-dash", 60.0, 0.5);
+      label("imp-react", 61.0);
+      wipe("#imp-netlify", 63.0);
+
+      // ---- 67–90 bench: creep, labels, then the push into the screen (85.0 -> 89.5) ----
+      tl.fromTo("#imp-bench-in", { x: 0, y: -180, scale: 1, transformOrigin: "0px 0px" },
+        { x: -40.3, y: -219.2, scale: 1.06, duration: 18, ease: "sine.inOut" }, 67);
+      tl.to("#imp-bench-in", { x: -1929.6, y: -2272.2, scale: 4.3, duration: 4.5, ease: MOVE }, 85.0);
+      label("imp-sunton", 69.0);
+      label("imp-lvgl", 73.5);
+      hide(["#imp-sunton", "#imp-sunton-ln", "#imp-sunton-dot", "#imp-lvgl", "#imp-lvgl-ln", "#imp-lvgl-dot"], 84.6);
+      section("#imp-demo", 86.5, 2.5);
+
+      window.__timelines["implementasi"] = tl;
+    })();
+  </script>
+</template>

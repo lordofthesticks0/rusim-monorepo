@@ -392,8 +392,9 @@ latency can only be estimated from the WT32 side (`ENQ` -> `ACK`).
   `http://localhost:5173/?metrics`). The console prints `[metrics]` records:
   `page_load`, `fetch` (duration, rows, age of the newest sample) and `render`
   (data arrival -> next painted frame); `copy(window.__rusimMetricsCsv())`
-  copies them as CSV. The deployed Netlify site is frozen on an older build,
-  so measure on `bun run dev` or `bun run preview`.
+  copies them as CSV. The Netlify site is updated by manual production deploys
+  (Git builds stay stopped), so it can lag `master`; measure on `bun run dev` or
+  `bun run preview`.
 - Automatic logging: start `bun verification/dashboard-log.ts` (default port
   8787, `--port`/`--out`/`--quiet`) before opening the page. The dashboard
   POSTs every record to it, and it writes `dashboard.jsonl` (one record per
@@ -484,4 +485,4 @@ and never used it: rows were always enqueued once per 30 s. Now
 - `dashboard.md` — the app, `dev-db`, row caps.
 
 ---
-Updated at 2026-11-27-10:47.
+Updated at 2026-11-30-13:17.

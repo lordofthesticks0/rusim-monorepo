@@ -3,7 +3,7 @@
 //! The footage is the real UI. `media/ui-*.png` are snapshots written by the LVGL PC
 //! simulator (`[env:display-sim]`, `SIM_SHOTS=<dir>`, see `docs/display-sim.md`).
 //! The video puts them on a drawn device and moves one continuous camera between the
-//! parts of each screen. Every step of the walkthrough is one entry of `BEATS`: the
+//! parts of each screen. Every step of the walkthrough is one entry of `BEATS_EN`: the
 //! camera, the spotlight, the touch marker and the captions are all built from that
 //! table in `VideoDemoVideo::new`, so changing a beat's length moves everything after it.
 use fframes::{
@@ -126,7 +126,7 @@ enum Gesture {
 }
 
 /// One step of the walkthrough.
-#[derive(Debug)]
+#[derive(Clone, Copy, Debug)]
 struct Beat {
     /// Scene name in the CLI (`strip Overview`, `frame Data[1]@2s`).
     name: &'static str,
@@ -150,7 +150,8 @@ const TAB_DATA: (f32, f32) = (164.0, 24.0);
 const TAB_CONTROL: (f32, f32) = (270.0, 24.0);
 const TAB_INFO: (f32, f32) = (376.0, 24.0);
 
-const BEATS: &[Beat] = &[
+/// The walkthrough in English. `BEATS` is the list the video reads (see below).
+const BEATS_EN: &[Beat] = &[
     Beat {
         name: "Title",
         kind: Kind::Title,
@@ -404,6 +405,47 @@ const BEATS: &[Beat] = &[
         gesture: Gesture::None,
     },
 ];
+
+
+/// Indonesian `(chapter, caption, detail)` for each beat of `BEATS_EN`, in the same order.
+/// Used for the presentation film (`docs/presentation-video.md`).
+const TEXT_ID: [(&str, &str, &str); 21] = [
+    ("SIMULASI RUMEN IN VITRO", "Cara memakai display", "Dari login jaringan sampai eksperimen berjalan."),
+    ("LOGIN JARINGAN", "Pertama, login ke jaringan", "Pindai kode dengan ponsel, lalu login di halaman yang terbuka."),
+    ("LOGIN JARINGAN", "Layar ini berlanjut sendiri", "Display tidak pernah melihat nama pengguna atau kata sandi Anda."),
+    ("RINGKASAN", "Empat tab di bagian atas", "Ketuk tab, atau geser ke samping, untuk berpindah halaman."),
+    ("RINGKASAN", "Kartu run memulai eksperimen", "Atur durasi, lalu tahan tombol bulat selama 2 detik."),
+    ("RINGKASAN", "Status merangkum seluruh alat", "Botol aktif, bacaan hilang, setpoint, dan peralatan."),
+    ("RINGKASAN", "Status koneksi dan peringatan di kanan atas", "Ketuk chip untuk detail, atau lonceng untuk daftar bacaan yang hilang."),
+    ("DATA", "Data menampilkan enam node", "Setiap node memuat empat botol. Kartu abu-abu belum terhubung."),
+    ("DATA", "Setiap botol menampilkan suhunya", "Botol 4 tidak mengirim data, jadi ditandai merah."),
+    ("DATA", "Lima sensor per botol", "CO2, metana, tekanan, pH, dan suhu."),
+    ("DATA", "Ketuk ubin sensor untuk melihat grafiknya", "Grafik mencakup 12 menit terakhir."),
+    ("KONTROL", "Atur nomor eksperimen dan durasi", "Tahan tombol minus atau plus agar angkanya berubah lebih cepat."),
+    ("KONTROL", "Sakelar perlu ditahan 2 detik", "Ketukan singkat tidak berpengaruh, jadi tidak ada yang menyala tanpa sengaja."),
+    ("KONTROL", "Tahan tombol start selama 2 detik", "Cincin terisi selama tombol ditahan."),
+    ("KONTROL", "Tanpa database, start diblokir", "Pesannya memberi tahu apa yang perlu diperiksa."),
+    ("KONTROL", "Berikutnya, buka halaman Info", ""),
+    ("INFO", "Info menampilkan link dan database", "Nilai merah menunjukkan masalah. Di sini, WT32 belum terhubung."),
+    ("INFO", "Di bawahnya: run, antrean unggahan, dan aliran sensor", "Beban UI thread menunjukkan seberapa sibuk display."),
+    ("RINGKASAN", "Saat run berjalan, Overview menampilkan progres", "Durasi terkunci. Tahan tombol stop 2 detik untuk mengakhiri."),
+    ("MODE TIDUR", "Setelah 60 detik tanpa sentuhan, layar tidur", "Sentuhan pertama hanya membangunkannya, jadi tidak ada yang tertekan tanpa sengaja."),
+    ("SIMULASI RUMEN IN VITRO", "", ""),
+];
+const _: () = assert!(BEATS_EN.len() == TEXT_ID.len(), "one Indonesian text per beat");
+
+/// The beats the video is built from. English by default; `VIDEO_LANG=id` swaps in the
+/// Indonesian texts of `TEXT_ID`. Timing, camera and gestures stay the same.
+static BEATS: LazyLock<Vec<Beat>> = LazyLock::new(|| {
+    let indonesian = std::env::var("VIDEO_LANG").is_ok_and(|lang| lang == "id");
+    BEATS_EN
+        .iter()
+        .zip(TEXT_ID)
+        .map(|(beat, (chapter, caption, detail))| {
+            if indonesian { Beat { chapter, caption, detail, ..*beat } } else { *beat }
+        })
+        .collect()
+});
 
 /// One keyframe: `from => to` between `start` and `end` seconds.
 fn kf<T: fframes::animation::Animatable>(
@@ -726,7 +768,7 @@ impl VideoDemoVideo {
     pub fn new() -> Self {
         let mut starts = Vec::with_capacity(BEATS.len());
         let mut t = 0.0;
-        for beat in BEATS {
+        for beat in BEATS.iter() {
             starts.push(t);
             t += beat.seconds;
         }

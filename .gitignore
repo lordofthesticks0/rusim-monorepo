@@ -25,6 +25,8 @@ personal/
 video-demo/media/
 video-demo/hyperframes/assets/
 video-demo/hyperframes-mobile/assets/
+video-demo/hyperframes-presentasi/assets/
+video-demo/hyperframes-presentasi/sources/*/assets/
 
 # Local Netlify folder
 .netlify

@@ -1,0 +1,121 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    #jud-mark {
+      position: absolute;
+      left: 200px;
+      top: 168px;
+      width: 128px;
+      height: 128px;
+      color: #000;
+    }
+    #jud-word {
+      position: absolute;
+      left: 362px;
+      top: 172px;
+      font-size: 112px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.07;
+    }
+    #jud-title {
+      position: absolute;
+      left: 200px;
+      top: 356px;
+      width: 1520px;
+      font-size: 52px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.18;
+    }
+    #jud-rule {
+      position: absolute;
+      left: 200px;
+      top: 560px;
+      width: 1520px;
+      height: 1px;
+      background: #e3e3de;
+    }
+    .jud-name {
+      position: absolute;
+      left: 200px;
+      font-size: 40px;
+      font-weight: 500;
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    #jud-emblem {
+      position: absolute;
+      left: 200px;
+      top: 796px;
+      width: 96px;
+      height: 96px;
+    }
+    #jud-prodi {
+      position: absolute;
+      left: 324px;
+      top: 826px;
+      font-size: 30px;
+      font-weight: 500;
+      color: #666662;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="judul" data-width="1920" data-height="1080">
+    <!-- RuSim mark, the same drawing as the dashboard end card. -->
+    <svg id="jud-mark" viewBox="0 0 28 28" aria-hidden="true">
+      <rect x="2" y="2" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="1.5"></rect>
+      <path d="M9 8v12M14 8v12M19 8v12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      <path d="M6 20h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+      <circle cx="19" cy="8" r="2.25" fill="#2563eb"></circle>
+    </svg>
+    <div id="jud-word">RuSim</div>
+    <div id="jud-title">Rancang Bangun Sistem Mikrokontroler Terdistribusi untuk Fermentasi Rumen In Vitro dengan Antarmuka LVGL</div>
+    <div id="jud-rule"></div>
+    <div id="jud-n1" class="jud-name" style="top: 600px">Fachri Ahmad Baryza · 140910230006</div>
+    <div id="jud-n2" class="jud-name" style="top: 660px">Indra Budi Pangestu · 140910230007</div>
+    <img id="jud-emblem" src="assets/unpad-mono.svg" alt="Universitas Padjadjaran" />
+    <div id="jud-prodi">Tugas Akhir Capstone Design · Teknik Elektro FMIPA · Universitas Padjadjaran · 2026</div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut", OUT = "power2.in";
+      function wipe(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.3, ease: IN }, t);
+      }
+
+      // The mark is carried in from the left and lands as the swell peaks (0.6 s).
+      tl.fromTo("#jud-mark", { x: -420 }, { x: 0, duration: 0.6, ease: MOVE }, 0);
+      wipe("#jud-word", 0.6, 0.4);
+      wipe("#jud-title", 1.2, 0.6);
+      tl.fromTo("#jud-rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: MOVE }, 1.6);
+      wipe("#jud-n1", 2.0);
+      wipe("#jud-n2", 2.2);
+      tl.fromTo("#jud-emblem", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: IN }, 2.6);
+      wipe("#jud-prodi", 2.6, 0.5);
+
+      // Hand-off: the mark leaves to the right, the rest clears before the bottle starts.
+      tl.to("#jud-mark", { x: 1800, duration: 0.45, ease: OUT }, 7.5);
+      tl.to(["#jud-word", "#jud-title", "#jud-rule", "#jud-n1", "#jud-n2", "#jud-emblem", "#jud-prodi"],
+        { opacity: 0, duration: 0.33, ease: OUT }, 7.6);
+
+      window.__timelines["judul"] = tl;
+    })();
+  </script>
+</template>

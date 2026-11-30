@@ -1,8 +1,33 @@
 # Review: RuSim dashboard demo
 
 Film: storyline A, "One chamber, start to finish" (`STORYLINES.md`), built from `SPEC.md`.
-141.6 s, 1920 x 1080, 30 fps, sound effects only. Not rendered yet: waiting for approval
-of the Studio preview.
+141.6 s, 1920 x 1080, 30 fps, sound effects only.
+
+## Recapture with the new UI (2026-11-28)
+
+The dashboard changed on 2026-11-27 (`adda083`): Compare edits each series in its own row,
+sign-in plays a brand transition, and History lists more experiments. Every screen and clip
+was recorded again from `master`, and the film was re-targeted to the new positions. Times,
+captions and the end card are unchanged.
+
+- **Compare (96.5–113.8 s).** The view now opens on one row (Experiment 6 · Chamber 1, the
+  newest run). Five clicks instead of four: row 1 to Experiment 4 (101.3), row 1 to Chamber 3
+  (103.1), "Add chamber" (104.9; row 2 appears as Experiment 4 · Chamber 4), row 2 to
+  Experiment 2 (107.3), row 2 to Chamber 3 (109.3). Each change is its recorded clip: the app
+  moves the chart line to the new data in about 0.5 s. The camera follows the chart down when
+  row 2 is added. One click sound was added (`sfx-tap-14`).
+- **Sign-in (13.0–16.4 s).** The hand-off is the app's new transition: the logo lifts into
+  the centred RuSim lockup, then the dashboard zooms out of the sidebar mark. The camera pull-back
+  now starts at 13.6, during "Verifying token", so the lockup plays in the middle of the frame.
+  This fixes the weakest shot noted below.
+- **History.** Seven experiments push the run detail down by 114 px; every camera and cursor
+  target below the list moved with it. Experiment 4 is now the third row, and is opened by name.
+- **Tooltip.** Chart dots no longer take the pointer, and a hover is cleared when the
+  full-page screenshot resizes the viewport. `capture.ts` now clicks the point, which pins
+  the tooltip. The picture is the same as a hover.
+- **"Verifying token" still.** Re-taken with its label visible (it was an empty blue button);
+  `capture.ts` now moves the animations 400 ms on before that still, as the mobile script does.
+- **Seams.** Every new clip ends within 0.33 % of the pixels of the still after it.
 
 ## Second cut (2026-11-26)
 
@@ -70,14 +95,12 @@ twice as long, except the outro, plus a QR code at the end.
 
 ## Weakest shot, and what I would change
 
-- 14.6–16.4 s, sign-in hand-off: the real app blanks the login before the dashboard fades
-  in, so there is a brief flash of empty ground while the camera is still on the form.
-  With more time: start the pull-back during "Verifying token", or record the hand-off
-  with a longer lead-in.
+- 14.6–16.4 s, sign-in hand-off: fixed on 2026-11-28 (see above). The app's new transition
+  replaced the blank flash, and the pull-back starts during "Verifying token".
 - The finished CSV sheet holds about 7 s and caption 12 stays 16.4 s; at double pace they
   are the longest stretches without a camera move. If the cut feels slow there, they are the first to trim.
 - P2: when a clip hands over to its still, the hover tint under the cursor disappears
-  (29.1, 105.6 and 112.4 s), because the stills were taken with the mouse parked.
+  (29.1 s and after each Compare change), because the stills were taken with the mouse parked.
 
 ## Warnings kept on purpose
 

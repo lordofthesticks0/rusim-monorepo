@@ -1,0 +1,313 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    @font-face {
+      font-family: "Chivo Mono";
+      src: url("assets/fonts/ChivoMono-Variable.woff2") format("woff2");
+      font-weight: 400 500;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .ink {
+      fill: #fff;
+      stroke: #000;
+      stroke-width: 3;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lead line {
+      stroke: #000;
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lead circle {
+      fill: #000;
+    }
+    .ring {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 3;
+      opacity: 0;
+    }
+    .lbl {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .mono {
+      font-family: "Chivo Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .sect {
+      position: absolute;
+      left: 96px;
+      top: 846px;
+      padding: 12px 28px 16px;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .node-card {
+      fill: #fff;
+      stroke: #e3e3de;
+      stroke-width: 1;
+    }
+    .node-lbl {
+      position: absolute;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .shot-img {
+      position: absolute;
+      border: 1px solid #e3e3de;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .shot-img img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 0%;
+    }
+  </style>
+
+  <div id="root" data-composition-id="tujuan" data-width="1920" data-height="1080">
+    <!-- The bottle, traced from the team's sensor diagram. Local box 340 x 600, drawn at (790, 300). -->
+    <svg class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+      <defs>
+        <clipPath id="tuj-body-clip">
+          <path d="M 110 240 Q 50 250 50 300 V 580 Q 50 600 70 600 H 270 Q 290 600 290 580 V 300 Q 290 250 230 240 Z" />
+        </clipPath>
+        <!-- Small copy for the node cards (drawn at 0.2 scale, so strokes are 15 -> 3 px). -->
+        <symbol id="tuj-btl" viewBox="0 0 340 600" width="340" height="600">
+          <rect x="0" y="0" width="340" height="150" rx="8" fill="#fff" stroke="#000" stroke-width="15" />
+          <rect x="52" y="384" width="236" height="214" fill="#f2c98a" clip-path="url(#tuj-body-clip)" />
+          <path d="M 110 240 Q 50 250 50 300 V 580 Q 50 600 70 600 H 270 Q 290 600 290 580 V 300 Q 290 250 230 240" fill="none" stroke="#000" stroke-width="15" />
+          <rect x="110" y="150" width="120" height="90" fill="#fff" stroke="#000" stroke-width="15" />
+          <rect x="125" y="150" width="16" height="410" fill="#1e88c8" />
+          <rect x="196" y="150" width="10" height="420" fill="#000" />
+        </symbol>
+      </defs>
+
+      <g id="tuj-big">
+        <g transform="translate(790 300)">
+          <rect id="tuj-liquid" x="52" y="384" width="236" height="216" fill="#f2c98a" clip-path="url(#tuj-body-clip)" />
+          <path id="tuj-body" class="ink" pathLength="1" fill="none" style="fill: none"
+            d="M 110 240 Q 50 250 50 300 V 580 Q 50 600 70 600 H 270 Q 290 600 290 580 V 300 Q 290 250 230 240" />
+          <rect id="tuj-box" class="ink" pathLength="1" x="0" y="0" width="340" height="150" rx="8" />
+          <rect id="tuj-lid" class="ink" pathLength="1" x="110" y="150" width="120" height="90" />
+          <rect id="tuj-ph" x="125" y="150" width="16" height="410" fill="#1e88c8" />
+          <rect id="tuj-temp" x="196" y="150" width="10" height="420" fill="#000" />
+          <rect id="tuj-chip-co2" class="ink" pathLength="1" x="18" y="110" width="60" height="22" />
+          <rect id="tuj-chip-ch4" class="ink" pathLength="1" x="222" y="110" width="50" height="22" />
+          <rect id="tuj-chip-p" class="ink" pathLength="1" x="282" y="110" width="40" height="22" />
+        </g>
+        <!-- Rings on the five parts (world coordinates). -->
+        <circle id="tuj-ring-ph" class="ring" cx="923" cy="800" r="30" />
+        <circle id="tuj-ring-temp" class="ring" cx="991" cy="820" r="30" />
+        <circle id="tuj-ring-co2" class="ring" cx="838" cy="421" r="40" />
+        <circle id="tuj-ring-ch4" class="ring" cx="1037" cy="421" r="32" />
+        <circle id="tuj-ring-p" class="ring" cx="1092" cy="421" r="27" />
+      </g>
+
+      <g id="tuj-leads" class="lead">
+        <line id="tuj-ph-ln" pathLength="1" x1="923" y1="800" x2="740" y2="800" />
+        <circle id="tuj-ph-dot" cx="923" cy="800" r="4" />
+        <line id="tuj-temp-ln" pathLength="1" x1="991" y1="820" x2="1240" y2="820" />
+        <circle id="tuj-temp-dot" cx="991" cy="820" r="4" />
+        <line id="tuj-co2-ln" pathLength="1" x1="838" y1="421" x2="740" y2="320" />
+        <circle id="tuj-co2-dot" cx="838" cy="421" r="4" />
+        <line id="tuj-ch4-ln" pathLength="1" x1="1037" y1="421" x2="1240" y2="280" />
+        <circle id="tuj-ch4-dot" cx="1037" cy="421" r="4" />
+        <line id="tuj-p-ln" pathLength="1" x1="1092" y1="421" x2="1240" y2="420" />
+        <circle id="tuj-p-dot" cx="1092" cy="421" r="4" />
+      </g>
+    </svg>
+
+    <div id="tuj-co2" class="lbl" style="right: 1180px; top: 290px">CO₂ · <span class="mono">MH-Z19C</span></div>
+    <div id="tuj-ph-l" class="lbl" style="right: 1180px; top: 770px">pH · <span class="mono">E201C</span></div>
+    <div id="tuj-ch4" class="lbl" style="left: 1240px; top: 250px">CH₄ · <span class="mono">TGS2611</span></div>
+    <div id="tuj-p" class="lbl" style="left: 1240px; top: 390px">Tekanan · <span class="mono">MPS20N0040D</span></div>
+    <div id="tuj-temp-l" class="lbl" style="left: 1240px; top: 790px">Suhu · <span class="mono">DS18B20</span></div>
+
+    <!-- Six nodes, four bottles each. Cards 360 x 230; columns at x 330, 780, 1230; rows at y 250, 560. -->
+    <div id="tuj-grid" class="stage">
+      <svg class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+        <g id="tuj-node-1">
+          <rect id="tuj-card-1" class="node-card" style="opacity: 0" x="330" y="250" width="360" height="230" rx="6" />
+          <use id="tuj-b1-1" style="opacity: 0" href="#tuj-btl" transform="translate(350 334) scale(0.2)" />
+          <use id="tuj-b1-2" href="#tuj-btl" transform="translate(434 334) scale(0.2)" />
+          <use id="tuj-b1-3" href="#tuj-btl" transform="translate(518 334) scale(0.2)" />
+          <use id="tuj-b1-4" href="#tuj-btl" transform="translate(602 334) scale(0.2)" />
+        </g>
+        <g id="tuj-node-2" style="opacity: 0">
+          <rect class="node-card" x="780" y="250" width="360" height="230" rx="6" />
+          <use href="#tuj-btl" transform="translate(800 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(884 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(968 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1052 334) scale(0.2)" />
+        </g>
+        <g id="tuj-node-3" style="opacity: 0">
+          <rect class="node-card" x="1230" y="250" width="360" height="230" rx="6" />
+          <use href="#tuj-btl" transform="translate(1250 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1334 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1418 334) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1502 334) scale(0.2)" />
+        </g>
+        <g id="tuj-node-4" style="opacity: 0">
+          <rect class="node-card" x="330" y="560" width="360" height="230" rx="6" />
+          <use href="#tuj-btl" transform="translate(350 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(434 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(518 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(602 644) scale(0.2)" />
+        </g>
+        <g id="tuj-node-5" style="opacity: 0">
+          <rect class="node-card" x="780" y="560" width="360" height="230" rx="6" />
+          <use href="#tuj-btl" transform="translate(800 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(884 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(968 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1052 644) scale(0.2)" />
+        </g>
+        <g id="tuj-node-6" style="opacity: 0">
+          <rect class="node-card" x="1230" y="560" width="360" height="230" rx="6" />
+          <use href="#tuj-btl" transform="translate(1250 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1334 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1418 644) scale(0.2)" />
+          <use href="#tuj-btl" transform="translate(1502 644) scale(0.2)" />
+        </g>
+      </svg>
+      <div id="tuj-nl-1" class="node-lbl" style="left: 350px; top: 270px">Node 1</div>
+      <div id="tuj-nl-2" class="node-lbl" style="left: 800px; top: 270px">Node 2</div>
+      <div id="tuj-nl-3" class="node-lbl" style="left: 1250px; top: 270px">Node 3</div>
+      <div id="tuj-nl-4" class="node-lbl" style="left: 350px; top: 580px">Node 4</div>
+      <div id="tuj-nl-5" class="node-lbl" style="left: 800px; top: 580px">Node 5</div>
+      <div id="tuj-nl-6" class="node-lbl" style="left: 1250px; top: 580px">Node 6</div>
+    </div>
+
+    <!-- The collapsed grid splits to the display (left) and the dashboard (right). -->
+    <svg class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+      <g fill="none" stroke="#000" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1">
+        <path id="tuj-stem" pathLength="1" d="M 960 322 V 460" />
+        <path id="tuj-left" pathLength="1" d="M 960 460 H 520 V 528" />
+        <path id="tuj-right" pathLength="1" d="M 960 460 H 1400 V 528" />
+      </g>
+    </svg>
+    <div id="tuj-display" class="shot-img" style="left: 200px; top: 530px; width: 640px; height: 384px">
+      <img src="assets/ui/ui-02-home.png" alt="Layar Home display" />
+    </div>
+    <div id="tuj-dash" class="shot-img" style="left: 1080px; top: 530px; width: 640px; height: 407px">
+      <img src="assets/ui/dashboard.png" alt="Dashboard web" />
+    </div>
+
+    <div id="tuj-sect" class="sect">Tujuan dan fungsi</div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut", OUT = "power2.in";
+      function wipe(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.3, ease: IN }, t);
+      }
+      function draw(sel, t, d) {
+        tl.fromTo(sel, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d || 0.6, ease: MOVE }, t);
+      }
+      function section(sel, t) {
+        wipe(sel, t, 0.467);
+        tl.to(sel, { clipPath: "inset(-10% 0% -10% 100%)", duration: 0.333, ease: OUT }, t + 0.467 + 2.2);
+      }
+      // Sensor: the ring lands on the part with its leader, the card wipes in at t, and the
+      // previous ring turns from accent to ink (only the active sensor carries the accent).
+      let lastRing = null;
+      function sensor(ring, id, card, t) {
+        tl.fromTo(ring, { opacity: 0, scale: 1.6, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.3, ease: IN }, t - 0.4);
+        if (lastRing) tl.to(lastRing, { stroke: "#000", strokeWidth: 2, duration: 0.2, ease: MOVE }, t - 0.4);
+        lastRing = ring;
+        tl.fromTo("#" + id + "-dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: IN }, t - 0.4);
+        draw("#" + id + "-ln", t - 0.4, 0.4);
+        wipe(card, t);
+      }
+
+      // 0–6: the bottle draws itself.
+      section("#tuj-sect", 0.5);
+      draw("#tuj-box", 0.4, 0.8);
+      draw("#tuj-lid", 0.9, 0.5);
+      draw("#tuj-body", 1.2, 1.0);
+      tl.fromTo("#tuj-liquid", { scaleY: 0, transformOrigin: "50% 100%" }, { scaleY: 1, duration: 0.9, ease: MOVE }, 2.0);
+      tl.fromTo(["#tuj-ph", "#tuj-temp"], { scaleY: 0, transformOrigin: "50% 0%" }, { scaleY: 1, duration: 0.8, ease: MOVE, stagger: 0.15 }, 2.8);
+      draw(["#tuj-chip-co2", "#tuj-chip-ch4", "#tuj-chip-p"], 3.6, 0.5);
+
+      // 6–17: five sensors, liquid first, then the gas space.
+      sensor("#tuj-ring-ph", "tuj-ph", "#tuj-ph-l", 7.5);
+      sensor("#tuj-ring-temp", "tuj-temp", "#tuj-temp-l", 8.5);
+      sensor("#tuj-ring-co2", "tuj-co2", "#tuj-co2", 11.5);
+      sensor("#tuj-ring-ch4", "tuj-ch4", "#tuj-ch4", 12.5);
+      sensor("#tuj-ring-p", "tuj-p", "#tuj-p", 13.5);
+
+      // 16.6–17.9: labels clear, the bottle shrinks into the first slot of node 1.
+      tl.to(["#tuj-ring-ph", "#tuj-ring-temp", "#tuj-ring-co2", "#tuj-ring-ch4", "#tuj-ring-p", "#tuj-leads",
+        "#tuj-co2", "#tuj-ph-l", "#tuj-ch4", "#tuj-p", "#tuj-temp-l"], { opacity: 0, duration: 0.33, ease: OUT }, 16.6);
+      tl.fromTo("#tuj-big", { x: 0, y: 0, scale: 1, svgOrigin: "790 300" },
+        { x: -440, y: 34, scale: 0.2, duration: 0.9, ease: MOVE }, 17.0);
+
+      // Node grid: hidden until the bottle lands, then 1 -> 4 bottles, then 6 nodes (24 bottles).
+      tl.set("#tuj-b1-1", { opacity: 1 }, 17.9);
+      tl.set("#tuj-big", { opacity: 0 }, 17.9);
+      ["#tuj-b1-2", "#tuj-b1-3", "#tuj-b1-4"].forEach(function (b, i) {
+        // Opacity only: a GSAP move would overwrite the <use> element's own translate/scale.
+        tl.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.2, ease: IN }, 18.3 + i * 0.4);
+      });
+      tl.to("#tuj-card-1", { opacity: 1, duration: 0.3, ease: IN }, 19.4);
+      ["#tuj-node-2", "#tuj-node-3", "#tuj-node-4", "#tuj-node-5", "#tuj-node-6"].forEach(function (n, i) {
+        tl.to(n, { opacity: 1, duration: 0.25, ease: IN }, 20.4 + i * 0.15);
+      });
+      for (let i = 1; i <= 6; i++) wipe("#tuj-nl-" + i, 21.0 + (i - 1) * 0.08);
+
+      // 26–35: the grid collapses upward and the line splits to the display and the dashboard.
+      tl.to("#tuj-grid", { scale: 0.35, y: -300, transformOrigin: "960px 520px", duration: 0.9, ease: MOVE }, 26.0);
+      draw("#tuj-stem", 26.9, 0.4);
+      draw("#tuj-left", 27.3, 0.5);
+      wipe("#tuj-display", 27.8, 0.5);
+      draw("#tuj-right", 31.0, 0.5);
+      wipe("#tuj-dash", 31.5, 0.5);
+
+      window.__timelines["tujuan"] = tl;
+    })();
+  </script>
+</template>

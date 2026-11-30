@@ -52,33 +52,39 @@ SHOTS (seconds; camera (cx, cy, k), scroll sy in CSS px):
              phone" at 0.5.
   4.4–6.8    To the form (195,595,2.3). 7.9 tap the field. 8.3–11.1 17 dots, 164 ms apart.
              Cap 2 at 9.1. 13.0 tap "Sign in" -> "Verifying token".
-  14.6–16.4  Hand-off clip; back to wide 14.6–17.2, creep 17.2–21.2. Cap 3 at 16.0.
-  21.2–23.8  To the chamber grid (195,341,2.35). Cap 4 at 22.0.
-  25.6–27.4  Back to wide while the page scrolls to 219: grid and all five sensors on one
+  13.6–15.8  Back to wide while the token is verified.
+  14.6–16.4  The app's sign-in transition: the logo lifts into the centred lockup, then the
+             dashboard zooms out of the mark. Creep 17.2–21.2. Cap 3 at 16.0.
+  21.2–23.8  To the chamber grid (195,443,2.35); the Preview banner sits above it. Cap 4 at
+             22.0.
+  25.6–27.4  Back to wide while the page scrolls to 249: grid and all five sensors on one
              screen. 27.7 tap 03: clip, the cell turns black, the values tick in. Cap 5 at
              28.2. 29.2–31.8 to the sensors (195,650,2.2).
   33.6–35.6  Scroll to 0, camera to the menu (195,200,2.2). 35.7 tap the menu: the drawer
              slides in. 36.9 tap "Experiment history": it slides out, the view swaps. Cap 6
              at 37.4.
-  38.1–40.6  To the list (195,355,2.25). 42.9 tap Experiment 4 (the second row; Experiment 5
-             is live).
-  43.2–46.4  Scroll to 538, camera (195,640,2.25). Cap 7 at 43.8. 47.1 pick Chamber 3: clip,
+  38.1–40.6  To the list (195,355,2.25). 42.9 tap Experiment 4 (the third row; Experiments 6
+             and 5 are newer).
+  43.2–46.4  Scroll to 626, camera (195,640,2.25). Cap 7 at 43.8. 47.1 pick Chamber 3: clip,
              the pH chart draws.
-  50.6–57.0  Scroll to 1693 down the five charts, camera (195,422,2.0). Cap 8 at 51.2.
+  50.6–57.0  Scroll to 1781 down the five charts, camera (195,422,2.0). Cap 8 at 51.2.
   60.0       Tap the lowest CH4 point: tooltip. Push to (170,470,3.2) 60.4–63.2, creep to
              66.8. Cap 9 "Tap any point for its value and time" at 60.4.
-  66.8–70.0  Scroll to 538, camera to the tabs (195,470,2.2). 72.1 tap "Results": clip.
-             Cap 10 at 72.8. 73.2–75.8 scroll to 720, camera (195,534,1.44); creep to 80.0.
-  80.0–82.6  Scroll to 538, camera to the CSV button (195,245,2.3). 83.1 tap: the button
-             grows into the CSV sheet (start 0.207 at 1178.5, 342.7), lines from 84.3,
+  66.8–70.0  Scroll to 626, camera to the tabs (195,470,2.2). 72.1 tap "Results": clip.
+             Cap 10 at 72.8. 73.2–75.8 scroll to 808, camera (195,534,1.44); creep to 80.0.
+  80.0–82.6  Scroll to 626, camera to the CSV button (195,245,2.3). 83.1 tap: the button
+             grows into the CSV sheet (start 0.207 at 1178.5, 338.1), lines from 84.3,
              holds to 92.8, shrinks back 0.9 s. Cap 11 at 83.8.
   93.8–95.3  Scroll to 0, camera to the menu. 95.4 tap the menu; 96.5 tap "Compare". Cap 12
              at 97.2.
-  97.8–100.2 To the selection (195,380,2.3). 101.3 pick Experiment 4; 102.3 pick Chamber 3;
-             104.3 "Add chamber": clip, the chip appears (the chart is below the fold).
-  105.6–107.6 Scroll to 135, camera (195,472,1.22): the controls and the blue series.
-             109.1 pick Experiment 2; 111.1 "Add chamber": clip, the green series draws.
-  113.8–116.4 Scroll to 205, camera to the chart (195,630,2.2), creep to 121.2. Cap 13 at
+  97.8–100.2 To the selection (195,380,2.3). Compare opens on one row, Experiment 6 ·
+             Chamber 1. Rows are edited in place: 101.3 row 1 Experiment -> Experiment 4;
+             102.3 row 1 Chamber -> Chamber 3 (stills); 104.3 "Add chamber": clip, row 2
+             appears as Experiment 4 · Chamber 4 (the chart is below the fold).
+  105.6–107.6 Scroll to 399, camera (195,440,1.2): row 2 and the chart with both series.
+             109.1 row 2 Experiment -> Experiment 2; 111.1 row 2 Chamber -> Chamber 3
+             (stills, the chart changes with each).
+  113.8–116.4 Scroll to 407, camera to the chart (195,630,2.2), creep to 121.2. Cap 13 at
              114.8.
   121.2–124.0 Scroll to 0, back to wide. Cap 14 (claim) at 122.0. 124.4 tap the menu: the
              drawer shows the three views of the claim. Creep about the drawer's RuSim mark

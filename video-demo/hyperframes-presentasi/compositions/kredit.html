@@ -1,0 +1,94 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    .kre-head {
+      position: absolute;
+      left: 240px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #666662;
+      line-height: 1.2;
+    }
+    .kre-line {
+      position: absolute;
+      left: 240px;
+      font-size: 44px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    #kre-rule {
+      position: absolute;
+      left: 240px;
+      top: 712px;
+      width: 1440px;
+      height: 1px;
+      background: #e3e3de;
+    }
+    #kre-emblem {
+      position: absolute;
+      left: 240px;
+      top: 750px;
+      width: 88px;
+      height: 88px;
+    }
+    #kre-prodi {
+      position: absolute;
+      left: 352px;
+      top: 774px;
+      font-size: 32px;
+      font-weight: 500;
+      color: #666662;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="kredit" data-width="1920" data-height="1080">
+    <div id="kre-team">
+      <div class="kre-head" style="top: 150px">Tim</div>
+      <div class="kre-line" style="top: 198px">Fachri Ahmad Baryza · 140910230006</div>
+      <div class="kre-line" style="top: 260px">Indra Budi Pangestu · 140910230007</div>
+    </div>
+    <div id="kre-sup">
+      <div class="kre-head" style="top: 380px">Dosen pembimbing</div>
+      <div class="kre-line" style="top: 428px">Ir. Agus Trisanto, M.T., Ph.D.</div>
+      <div class="kre-line" style="top: 490px">Ir. Muhammad Rasyid Ramdhani, M.T.</div>
+      <div class="kre-line" style="top: 552px">Ir. Yulianri Rizki Yanza, S.Pt., M.Si., Ph.D., IPM.</div>
+    </div>
+    <div id="kre-rule"></div>
+    <div id="kre-foot">
+      <img id="kre-emblem" src="assets/unpad-mono.svg" alt="Universitas Padjadjaran" />
+      <div id="kre-prodi">Program Studi Sarjana Teknik Elektro · FMIPA · Universitas Padjadjaran · 2026</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut";
+      // One block at a time; inside a block each line follows 0.2 s after the one above.
+      function block(sel, t) {
+        tl.fromTo(sel + " > *", { clipPath: "inset(-10% 100% -10% 0%)" },
+          { clipPath: "inset(-10% 0% -10% 0%)", duration: 0.35, ease: IN, stagger: 0.2 }, t);
+      }
+      block("#kre-team", 0.5);
+      block("#kre-sup", 2.0);
+      tl.fromTo("#kre-rule", { scaleX: 0, transformOrigin: "0% 50%" }, { scaleX: 1, duration: 0.6, ease: MOVE }, 3.6);
+      block("#kre-foot", 4.0);
+      window.__timelines["kredit"] = tl;
+    })();
+  </script>
+</template>

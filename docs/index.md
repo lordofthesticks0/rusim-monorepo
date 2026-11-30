@@ -20,6 +20,7 @@ user instead.
 | [`video-demo/`](../video-demo/) | Rust/fframes project that renders the slow walkthrough video of the display-v9 UI from simulator snapshots. [video-demo.md](video-demo.md) |
 | [`video-demo/hyperframes/`](../video-demo/hyperframes/) | Separate HyperFrames (HTML-to-video) project: the 142 s dashboard walkthrough ending on a QR code, built from frame-exact captures of the real app (`capture/capture.ts`). [dashboard-demo-video.md](dashboard-demo-video.md) |
 | [`video-demo/hyperframes-mobile/`](../video-demo/hyperframes-mobile/) | The same walkthrough on the dashboard's phone layout: a 390 px touch screen shown as a phone in a landscape film. [dashboard-demo-video.md](dashboard-demo-video.md) |
+| [`video-demo/hyperframes-presentasi/`](../video-demo/hyperframes-presentasi/) | The Indonesian presentation film of the project (in progress): five sections, Indonesian variants of the display and dashboard demos, the voice-over script in `NASKAH.md` and every on-screen text in `TEKS-LAYAR.md`. [presentation-video-handover.md](plans-and-audits/presentation-video-handover.md) |
 | [`platformio.ini`](../platformio.ini) | Every firmware build environment. |
 | [`docs/`](.) | All documentation, human and agent-written. |
 | [`docs/raspi-docs/`](raspi-docs/) | Documentation of the live Raspberry Pi `invitrocontroller` system: board, OS, kiosk, backend, firmware, logging, network. |
@@ -158,6 +159,7 @@ describes the code as it is.
 | [security-report.md](plans-and-audits/security-report.md) | Dashboard public-deployment audit: findings ordered by severity, with verification queries |
 | [documentation-review-legacy.md](plans-and-audits/documentation-review-legacy.md) | Audit of every document in `docs/` cross-checked against the repository (first pass covered `legacy/`); fixes applied and open items |
 | [WT32-audit.md](plans-and-audits/WT32-audit.md) | WT32 (`network-master`) database authentication and startup latency audit: why `ready=1` can take up to ~5 min and block experiment starts, root causes, verification steps, and recommended fixes |
+| [presentation-video-handover.md](plans-and-audits/presentation-video-handover.md) | Handover for the presentation film in `video-demo/hyperframes-presentasi/`: the team's decisions, sources, status and the remaining build steps |
 
 ## 4. Hardware references
 
@@ -195,4 +197,4 @@ These describe boards rather than this project's code.
   and is indexed in section 3c.
 
 ---
-Updated at 2026-11-26-17:30.
+Updated at 2026-11-30-13:52.

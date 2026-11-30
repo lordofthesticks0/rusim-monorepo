@@ -1,0 +1,255 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    @font-face {
+      font-family: "Chivo Mono";
+      src: url("assets/fonts/ChivoMono-Variable.woff2") format("woff2");
+      font-weight: 400 500;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    .shot {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    .frame {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .frame-in {
+      position: absolute;
+      inset: 0;
+    }
+    .frame-in img,
+    .frame-in svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .lead {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .lead line {
+      stroke: #000;
+      stroke-width: 2;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .lead circle {
+      fill: #000;
+    }
+    .lbl {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .sect {
+      position: absolute;
+      left: 96px;
+      top: 846px;
+      padding: 12px 28px 16px;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    #lat-bath-img {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    #lat-rus,
+    #lat-ank {
+      position: absolute;
+      top: 240px;
+      height: 600px;
+    }
+    .group-lbl {
+      position: absolute;
+      top: 500px;
+    }
+  </style>
+
+  <div id="root" data-composition-id="latar" data-width="1920" data-height="1080">
+    <!-- 0–8: the team's node in the water bath; the camera pushes toward the left pH probe. -->
+    <div id="lat-s-bath" class="shot clip" data-start="0" data-duration="8" data-track-index="0">
+      <img id="lat-bath-img" src="assets/photos/bath.jpg" alt="Node sensor RuSim di water bath" />
+      <div id="lat-sect" class="sect">Latar belakang</div>
+    </div>
+
+    <!-- 8–20: cow digestive system (proposal Gambar 1.1). English labels are covered with
+         patches in the figure's own colours; the rumen is outlined; gas formulas rise out of it. -->
+    <div id="lat-s-rumen" class="shot clip" data-start="8" data-duration="12" data-track-index="0">
+      <div class="frame" style="left: 624px; top: 379px; width: 672px; height: 488px">
+        <div id="lat-rumen-in" class="frame-in">
+          <img src="assets/photos/rumen.jpg" alt="Sistem pencernaan sapi" />
+          <svg viewBox="0 0 447 324" preserveAspectRatio="none" aria-hidden="true">
+            <!-- Patches over the figure's English labels (coordinates in the 447 x 324 source). -->
+            <rect x="46" y="56" width="54" height="20" fill="#fdfef0" />
+            <rect x="108" y="76" width="55" height="20" fill="#f7f7f5" />
+            <rect x="175" y="86" width="38" height="13" fill="#f7f7f5" />
+            <rect x="113" y="146" width="40" height="14" fill="#f7f7f5" />
+            <rect x="195" y="153" width="40" height="13" fill="#fbfbf8" />
+            <rect x="166" y="181" width="58" height="13" fill="#f8f8f6" />
+            <rect x="268" y="171" width="60" height="13" fill="#fffff4" />
+            <rect x="286" y="88" width="60" height="12" fill="#fdfef0" transform="rotate(-32 316 94)" />
+            <path id="lat-rumen-line" pathLength="1"
+              d="M 98 125 C 92 100, 100 82, 125 76 C 150 70, 195 72, 220 80 C 240 88, 255 105, 258 125 C 245 135, 200 136, 178 142 C 168 150, 166 175, 166 200 C 150 215, 115 215, 98 200 C 92 180, 92 150, 98 125 Z"
+              fill="none" stroke="#2563eb" stroke-width="3" vector-effect="non-scaling-stroke"
+              stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" />
+          </svg>
+        </div>
+      </div>
+      <svg class="lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="lat-vfa-ln" pathLength="1" x1="835" y1="552" x2="698" y2="256" />
+        <circle id="lat-vfa-dot" cx="835" cy="552" r="4" />
+        <line id="lat-ch4-ln" pathLength="1" x1="892" y1="530" x2="900" y2="226" />
+        <circle id="lat-ch4-dot" cx="892" cy="530" r="4" />
+        <line id="lat-co2-ln" pathLength="1" x1="947" y1="530" x2="1100" y2="256" />
+        <circle id="lat-co2-dot" cx="947" cy="530" r="4" />
+      </svg>
+      <div id="lat-vfa" class="lbl" style="left: 650px; top: 196px">VFA</div>
+      <div id="lat-ch4" class="lbl" style="left: 850px; top: 166px">CH₄</div>
+      <div id="lat-co2" class="lbl" style="left: 1050px; top: 196px">CO₂</div>
+    </div>
+
+    <!-- 20–30: the in vitro method in the lab (proposal Gambar 1.3). -->
+    <div id="lat-s-invitro" class="shot clip" data-start="20" data-duration="10" data-track-index="0">
+      <div class="frame" style="left: 459px; top: 139px; width: 1002px; height: 696px">
+        <div id="lat-invitro-in" class="frame-in">
+          <img src="assets/photos/invitro.jpg" alt="Botol in vitro dengan suntikan" />
+        </div>
+      </div>
+      <svg class="lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="lat-anaerob-ln" pathLength="1" x1="800" y1="654" x2="800" y2="880" />
+        <circle id="lat-anaerob-dot" cx="800" cy="654" r="4" />
+      </svg>
+      <div id="lat-anaerob" class="lbl" style="left: 730px; top: 880px">anaerob</div>
+    </div>
+
+    <!-- 30–38: two commercial systems, names only. -->
+    <div id="lat-s-komersial" class="shot clip" data-start="30" data-duration="8" data-track-index="0">
+      <div id="lat-rus" style="left: 456px; width: 561px">
+        <div class="frame" style="left: 0; top: 0; width: 561px; height: 420px">
+          <div class="frame-in"><img src="assets/photos/rusitec.jpg" alt="RUSITEC" /></div>
+        </div>
+        <svg class="lead" viewBox="0 0 1920 1080" aria-hidden="true">
+          <line id="lat-rusitec-ln" pathLength="1" x1="280" y1="380" x2="280" y2="500" />
+          <circle id="lat-rusitec-dot" cx="280" cy="380" r="4" />
+        </svg>
+        <div id="lat-rusitec" class="lbl group-lbl" style="left: 200px">RUSITEC</div>
+      </div>
+      <div id="lat-ank" style="left: 1097px; width: 367px">
+        <div class="frame" style="left: 0; top: 0; width: 367px; height: 420px">
+          <div class="frame-in"><img src="assets/photos/ankom.jpg" alt="ANKOM RF" /></div>
+        </div>
+        <svg class="lead" viewBox="0 0 1920 1080" aria-hidden="true">
+          <line id="lat-ankom-ln" pathLength="1" x1="183" y1="380" x2="183" y2="500" />
+          <circle id="lat-ankom-dot" cx="183" cy="380" r="4" />
+        </svg>
+        <div id="lat-ankom" class="lbl group-lbl" style="left: 100px">ANKOM RF</div>
+      </div>
+    </div>
+
+    <!-- 38–45: the previous Raspberry Pi prototype (proposal Gambar 1.4). -->
+    <div id="lat-s-proto" class="shot clip" data-start="38" data-duration="7" data-track-index="0">
+      <div class="frame" style="left: 299px; top: 147px; width: 771px; height: 787px">
+        <div id="lat-proto-in" class="frame-in">
+          <img src="assets/photos/prototipe.jpg" alt="Prototipe Raspberry Pi sebelumnya" />
+        </div>
+      </div>
+      <svg class="lead" viewBox="0 0 1920 1080" aria-hidden="true">
+        <line id="lat-rpi-ln" pathLength="1" x1="700" y1="510" x2="1150" y2="510" />
+        <circle id="lat-rpi-dot" cx="700" cy="510" r="4" />
+      </svg>
+      <div id="lat-rpi" class="lbl" style="left: 1150px; top: 480px">Raspberry Pi 3B · Linux · Chromium</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut", OUT = "power2.in";
+
+      // A card wipes in left to right; its text is on screen from time t.
+      function wipe(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: d || 0.3, ease: IN }, t);
+      }
+      // A photo label: the dot lands and the leader draws (12 frames), then the card wipes in at t.
+      function label(id, t) {
+        tl.fromTo("#" + id + "-dot", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.2, ease: IN }, t - 0.4);
+        tl.fromTo("#" + id + "-ln", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: MOVE }, t - 0.4);
+        wipe("#" + id, t);
+      }
+      // Section title: wipe in (14 frames), hold (66), wipe out (10).
+      function section(sel, t) {
+        wipe(sel, t, 0.467);
+        tl.to(sel, { clipPath: "inset(0% 0% 0% 100%)", duration: 0.333, ease: OUT }, t + 0.467 + 2.2);
+      }
+      // Slow scale creep across a hold.
+      function creep(sel, from, to, origin) {
+        tl.fromTo(sel, { scale: 1, transformOrigin: origin }, { scale: 1.06, duration: to - from, ease: "sine.inOut" }, from);
+      }
+
+      // 0–8 bath: push 1.00 -> 1.12 toward the left pH probe.
+      tl.fromTo("#lat-bath-img", { scale: 1, transformOrigin: "701px 864px" }, { scale: 1.12, duration: 8, ease: "sine.inOut" }, 0);
+      section("#lat-sect", 1.5);
+
+      // 8–20 rumen: outline draws at 10.5, formulas at 13.5, 16.0, 17.0.
+      creep("#lat-rumen-in", 8, 20, "50% 50%");
+      tl.fromTo("#lat-rumen-line", { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.0, ease: MOVE }, 10.5);
+      label("lat-vfa", 13.5);
+      label("lat-ch4", 16.0);
+      label("lat-co2", 17.0);
+
+      // 20–30 in vitro: creep toward the labelled bottle; "anaerob" at 25.0.
+      creep("#lat-invitro-in", 20, 30, "340px 514px");
+      label("lat-anaerob", 25.0);
+
+      // 30–38 commercial tools: RUSITEC alone, then ANKOM slides in beside it at 33.0.
+      label("lat-rusitec", 32.0);
+      tl.fromTo("#lat-rus", { x: 223.5 }, { x: 0, duration: 0.8, ease: MOVE }, 32.5);
+      tl.fromTo("#lat-ank", { x: 260, opacity: 0 }, { x: 0, opacity: 1, duration: 0.6, ease: IN }, 32.7);
+      label("lat-ankom", 33.5);
+
+      // 38–45 prototype: creep toward the screen; label at 40.0.
+      creep("#lat-proto-in", 38, 45, "356px 363px");
+      label("lat-rpi", 40.0);
+
+      window.__timelines["latar"] = tl;
+    })();
+  </script>
+</template>

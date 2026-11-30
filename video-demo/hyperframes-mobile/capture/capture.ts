@@ -36,6 +36,7 @@ const DPR = 4; // 390 x 844 CSS px -> 1560 x 3376 device px
 const FPS = 30;
 const CHAMBER = "03"; // the chamber the film follows
 const EXPERIMENT = "Experiment 4"; // the concluded run the film opens (the desktop film's run)
+const SECOND = "Experiment 2"; // the run Compare sets beside it
 const ROOT = resolve(import.meta.dir, "..");
 const SCREENS = join(ROOT, "assets/screens");
 const CLIPS = join(ROOT, "assets/clips");
@@ -227,7 +228,10 @@ await page.route("**/rpc/authenticate**", async (route) => {
   await new Promise((r) => setTimeout(r, 1500));
   await route.continue();
 });
-await sequence("handoff", 54, async () => {
+// The sign-in transition (brandTransition.ts): the login logo lifts into the centred
+// lockup, then the dashboard zooms out of the sidebar mark. The clip starts on the frame
+// the stage appears and runs 90 frames (3 s), past the end of both phases.
+await sequence("handoff", 90, async () => {
   await page.locator(".login-panel button[type=submit]").tap();
   await page.waitForTimeout(250);
   // Time is frozen here, and the new "Verifying token" label fades in over 180 ms, so the
@@ -237,11 +241,10 @@ await sequence("handoff", 54, async () => {
   await page.evaluate(() => (window as any).__seqSeek(0));
 }, {
   ready: async () => {
-    await page.locator(".presence-cell").nth(23).waitFor({ timeout: 30000 });
-    await page.locator(".kpi").nth(4).waitFor();
-    await page.waitForTimeout(400);
+    await page.locator(".brand-stage").waitFor({ timeout: 30000 });
   },
 });
+await page.locator(".presence-cell").nth(23).waitFor({ timeout: 30000 });
 await page.unroute("**/rpc/authenticate**");
 await thaw(1500);
 await still("mon-ch1");
@@ -337,42 +340,52 @@ const csvLines = readFileSync(join(DATA, csvName), "utf8").split(/\r?\n/);
 manifest.data.csv = { file: `assets/data/${csvName}`, name: csvName, lines: csvLines.length - 1, head: csvLines.slice(0, 12) };
 log(`csv ${csvName}: ${csvLines.length - 1} lines`);
 
-// 9. Compare through the drawer, then two chambers added from two experiments.
-await viaDrawer("c", "Compare", "cmp-empty");
+// 9. Compare through the drawer. The view opens with one row (the newest experiment, its
+// first chamber). The film edits that row to Experiment 4 · Chamber 3, adds a second row and
+// edits it to Experiment 2 · Chamber 3. A select change is instant in the app, so it is a
+// still; "Add chamber" is recorded.
+await viaDrawer("c", "Compare", "cmp-start");
+const sel = (n: number) => page.locator(".compare-row select").nth(n);
+const addBtn = () => page.getByRole("button", { name: "Add chamber" });
 await rects("compare", {
-  card: page.getByText("Chambers to compare").locator("xpath=ancestor::*[self::section or self::div][2]"),
-  expSelect: page.locator("select").nth(0),
-  chSelect: page.locator("select").nth(1),
-  add: page.getByRole("button", { name: "Add chamber" }),
+  card: page.locator('[aria-label="Chambers to compare"]'),
+  r1Exp: sel(0),
+  r1Ch: sel(1),
+  add: addBtn(),
 });
-const pick = async (index: number, label: string, name: string) => {
-  await page.locator("select").nth(index).selectOption({ label });
-  await page.waitForTimeout(400);
+const pick = async (n: number, label: string, name: string) => {
+  await sel(n).selectOption({ label });
+  await page.waitForTimeout(600);
   await still(name);
 };
-const addSeries = async (n: number, name: string) => {
-  await sequence(name, 39, () => page.getByRole("button", { name: "Add chamber" }).tap(), {
-    ready: () => page.locator('[aria-label="Series legend"] > *').nth(n - 1).waitFor({ timeout: 30000 }),
-  });
-  await thaw(1500);
-  await still(name);
-};
-// The first run: both selects change (the experiment select opens on the newest run).
-await pick(0, EXPERIMENT, "cmp-add1-exp");
-await pick(1, `Chamber ${Number(CHAMBER)}`, "cmp-add1-picked");
-await addSeries(1, "cmp-add1");
-// The second run: scroll so the controls and the chart share the screen.
-const cmpH = await page.evaluate(() => document.documentElement.scrollHeight);
-manifest.scroll.cmp = await scrollTo(Math.max(0, cmpH - VIEW.height));
-await pick(0, "Experiment 2", "cmp-add2-picked");
-await addSeries(2, "cmp-add2");
+await pick(0, EXPERIMENT, "cmp-r1-exp");
+await pick(1, `Chamber ${Number(CHAMBER)}`, "cmp-r1-ch");
+await sequence("cmp-add", 39, () => addBtn().tap(), {
+  ready: () => page.locator('[aria-label="Series legend"] > *').nth(1).waitFor({ timeout: 30000 }),
+});
+await thaw(1500);
+await still("cmp-add");
 await rects("compare", {
-  addAfter: page.getByRole("button", { name: "Add chamber" }),
-  expSelectAfter: page.locator("select").nth(0),
-  chips: page.locator('[aria-label="Selected chambers"]'),
-  chart: page.locator("h3", { hasText: "comparison" }).locator("xpath=ancestor::*[self::section or self::article or self::div][2]"),
+  row2: page.locator(".compare-row").nth(1),
+  r2Exp: sel(2),
+  r2Ch: sel(3),
+  addAfter: addBtn(),
+  chart: page.locator('section[aria-label$="comparison"]'),
+});
+// The second row and the chart on one screen: the chart's bottom near the screen's bottom,
+// but never past the top of the second row.
+const row2 = manifest.rects.compare.row2 as Rect;
+const chartR = manifest.rects.compare.chart as Rect;
+manifest.scroll.cmp = await scrollTo(Math.max(0, Math.min(row2.y - 12, chartR.y + chartR.h - (VIEW.height - 8))));
+await pick(2, SECOND, "cmp-r2-exp");
+await pick(3, `Chamber ${Number(CHAMBER)}`, "cmp-r2-ch");
+await rects("compare", {
+  rows: page.locator(".compare-rows"),
+  chartAfter: page.locator('section[aria-label$="comparison"]'),
   legend: page.locator('[aria-label="Series legend"]'),
 });
+manifest.data.compare = await page.locator('[aria-label="Series legend"] > *').allInnerTexts();
+log(`compare legend: ${manifest.data.compare.join(" | ")}`);
 
 // 10. The drawer once more for the ending, then the RuSim mark as the app draws it.
 await viaDrawer("end", "", "");

@@ -1,7 +1,24 @@
 # Review: RuSim dashboard demo, mobile UI
 
 Film: storyline A on the dashboard's phone layout, built from `SPEC.md`. 141.6 s, 1920 x 1080,
-30 fps, sound effects only. Not rendered yet: waiting for approval of the Studio preview.
+30 fps, sound effects only.
+
+## Recapture with the new UI (2026-11-28)
+
+Every screen was recorded again after the dashboard changes of 2026-11-27 (`adda083`). Times,
+taps, sounds and the end card are unchanged.
+
+- **Compare.** The view opens on one row (Experiment 6 · Chamber 1). The five taps now edit
+  rows in place: row 1 to Experiment 4 (101.3) and Chamber 3 (102.3), "Add chamber" (104.3;
+  row 2 appears as Experiment 4 · Chamber 4), then, after the scroll to 399, row 2 to
+  Experiment 2 (109.1) and Chamber 3 (111.1). The select changes are stills; the chart is on
+  screen for the row 2 changes.
+- **Sign-in.** The hand-off is the app's new transition (the logo lifts into the centred
+  lockup, then the dashboard zooms out of the mark); the pull-back to wide starts at 13.6.
+- **Data.** No experiment is live now, so Monitoring shows the Preview data (experiment 999)
+  with its banner, which pushes the chamber grid down 102 px. History lists seven experiments;
+  Experiment 4 is the third row. Every scroll position and tap target was re-measured from
+  `capture.json`.
 
 ## What the person asked for (2026-11-26)
 
@@ -75,8 +92,8 @@ as a landscape video showing the mobile UI.
   first take showed an empty blue button. The still was re-taken (unfrozen, 450 ms after the
   tap) and `capture.ts` now moves the animations 400 ms on before that still. The desktop
   film's `login-verifying.png` has the same empty button.
-- Monitoring shows live data of Experiment 5, recorded 2026-11-26 at 17:13 local time. A new
-  recording shows newer values.
+- Monitoring shows the Preview data (experiment 999), recorded 2026-11-28: no experiment was
+  live. A recording made while a run is live shows that run instead, and moves the grid up.
 - The end-card URL and the QR code point at the Netlify site (the 2026-10-01 deploy). The
   mobile layout in this film is `master`.
 - `*.mp4` and `*.wav` are not tracked (`video-demo/.gitignore`): the clips come back from

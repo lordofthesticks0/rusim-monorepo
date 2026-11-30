@@ -1,0 +1,269 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Chivo";
+      src: url("assets/fonts/Chivo-Variable.woff2") format("woff2");
+      font-weight: 400 700;
+    }
+    @font-face {
+      font-family: "Chivo Mono";
+      src: url("assets/fonts/ChivoMono-Variable.woff2") format("woff2");
+      font-weight: 400 500;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: #f7f7f5;
+      font-family: "Chivo", sans-serif;
+      color: #000;
+    }
+    #alu-world {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+    }
+    .stage {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: visible;
+    }
+    .link {
+      fill: none;
+      stroke: #000;
+      stroke-width: 3;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .trail {
+      fill: none;
+      stroke: #2563eb;
+      stroke-width: 3;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .box {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+    }
+    .box img {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      border: 1px solid #e3e3de;
+      border-radius: 4px;
+      object-fit: cover;
+      object-position: 50% 0%;
+    }
+    .box-l {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 14px;
+      text-align: center;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .mono {
+      font-family: "Chivo Mono", monospace;
+      font-size: 28px;
+      font-weight: 500;
+    }
+    .lbl {
+      position: absolute;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      padding: 10px 18px;
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+    .tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      padding: 6px 14px 8px;
+      background: #2563eb;
+      color: #fff;
+      border-radius: 4px;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+    .sect {
+      position: absolute;
+      left: 96px;
+      top: 846px;
+      padding: 12px 28px 16px;
+      background: #fff;
+      border: 1px solid #e3e3de;
+      border-radius: 6px;
+      font-size: 72px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="alur" data-width="1920" data-height="1080">
+    <!-- The whole route at 1:1 (the camera ends here). Main row: y 525–675. -->
+    <div id="alu-world">
+      <svg class="stage" viewBox="0 0 1920 1080" aria-hidden="true">
+        <defs>
+          <clipPath id="alu-body-clip">
+            <path d="M 110 240 Q 50 250 50 300 V 580 Q 50 600 70 600 H 270 Q 290 600 290 580 V 300 Q 290 250 230 240 Z" />
+          </clipPath>
+          <symbol id="alu-btl" viewBox="0 0 340 600" width="340" height="600">
+            <rect x="0" y="0" width="340" height="150" rx="8" fill="#fff" stroke="#000" stroke-width="7.5" />
+            <rect x="52" y="384" width="236" height="214" fill="#f2c98a" clip-path="url(#alu-body-clip)" />
+            <path d="M 110 240 Q 50 250 50 300 V 580 Q 50 600 70 600 H 270 Q 290 600 290 580 V 300 Q 290 250 230 240" fill="none" stroke="#000" stroke-width="7.5" />
+            <rect x="110" y="150" width="120" height="90" fill="#fff" stroke="#000" stroke-width="7.5" />
+            <rect x="125" y="150" width="16" height="410" fill="#1e88c8" />
+            <rect x="196" y="150" width="10" height="420" fill="#000" />
+          </symbol>
+        </defs>
+        <use href="#alu-btl" transform="translate(110 470) scale(0.4)" />
+
+        <path id="alu-l0" class="link" pathLength="1" d="M 246 600 H 300" />
+        <path id="alu-l1" class="link" pathLength="1" d="M 580 600 H 680" />
+        <path id="alu-l2" class="link" pathLength="1" d="M 820 525 V 265 H 1060" />
+        <path id="alu-l3" class="link" pathLength="1" d="M 960 600 H 1080" />
+        <path id="alu-l4" class="link" pathLength="1" d="M 1360 600 H 1460" />
+        <path id="alu-t0" class="trail" pathLength="1" d="M 246 600 H 300" />
+        <path id="alu-t1" class="trail" pathLength="1" d="M 580 600 H 680" />
+        <path id="alu-t2" class="trail" pathLength="1" d="M 820 525 V 265 H 1060" />
+        <path id="alu-t3" class="trail" pathLength="1" d="M 960 600 H 1080" />
+        <path id="alu-t4" class="trail" pathLength="1" d="M 1360 600 H 1460" />
+      </svg>
+
+      <div id="alu-node" class="box" style="left: 300px; top: 525px; width: 280px; height: 150px">
+        <div id="alu-node-l" class="box-l mono">ATmega2560</div>
+      </div>
+      <div id="alu-wt32" class="box" style="left: 680px; top: 525px; width: 280px; height: 150px">
+        <div id="alu-wt32-l" class="box-l mono">WT32-ETH01</div>
+      </div>
+      <div id="alu-disp" class="box" style="left: 1060px; top: 120px; width: 320px; height: 290px">
+        <img src="assets/ui/ui-02-home.png" alt="Layar Home display" style="width: 288px; height: 173px" />
+        <div id="alu-disp-l" class="box-l mono">ESP32-S3</div>
+      </div>
+      <div id="alu-supa" class="box" style="left: 1080px; top: 525px; width: 280px; height: 150px">
+        <div id="alu-supa-l" class="box-l">Supabase</div>
+      </div>
+      <div id="alu-dash" class="box" style="left: 1460px; top: 450px; width: 340px; height: 300px">
+        <img src="assets/ui/dashboard.png" alt="Dashboard web" style="width: 308px; height: 196px" />
+        <div id="alu-dash-l" class="box-l">Dashboard</div>
+      </div>
+
+      <div id="alu-uart" class="lbl mono" style="left: 535px; top: 452px">UART 9600</div>
+      <div id="alu-line" class="lbl mono" style="left: 840px; top: 196px">rusim-line</div>
+      <div id="alu-https" class="lbl mono" style="left: 959px; top: 452px">HTTPS</div>
+
+      <div id="alu-tag-b" class="tag" style="opacity: 0">pH 6,30</div>
+      <div id="alu-tag" class="tag">pH 6,30</div>
+    </div>
+
+    <div id="alu-sect" class="sect">Penjelasan singkat</div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+      const IN = "power3.out", MOVE = "power2.inOut", OUT = "power2.in";
+      function wipe(sel, t, d) {
+        tl.fromTo(sel, { clipPath: "inset(-10% 100% -10% 0%)" }, { clipPath: "inset(-10% 0% -10% 0%)", duration: d || 0.3, ease: IN }, t);
+      }
+      function draw(sel, t, d) {
+        tl.fromTo(sel, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: d || 0.6, ease: MOVE }, t);
+      }
+      function section(sel, t) {
+        wipe(sel, t, 0.467);
+        tl.to(sel, { clipPath: "inset(-10% 0% -10% 100%)", duration: 0.333, ease: OUT }, t + 0.467 + 2.2);
+      }
+      // Camera: the world is scaled by s about its top-left corner, with (cx, cy) at frame centre.
+      function cam(cx, cy, s) {
+        return { x: 960 - s * cx, y: 540 - s * cy, scale: s };
+      }
+      function camTo(t, cx, cy, s, d) {
+        tl.to("#alu-world", Object.assign(cam(cx, cy, s), { duration: d || 1.5, ease: MOVE }), t);
+      }
+      // The tag is placed by its centre.
+      function at(x, y) {
+        return { x: x, y: y, xPercent: -50, yPercent: -50 };
+      }
+      // Hop: 30 frames along a link, the accent trail drawing under it.
+      function hop(tag, trail, t, x, y) {
+        draw(trail, t, 1.0);
+        tl.to(tag, { x: x, y: y, duration: 1.0, ease: MOVE }, t);
+      }
+
+      tl.fromTo("#alu-world", Object.assign(cam(330, 600, 1.6), { transformOrigin: "0px 0px" }),
+        Object.assign(cam(330, 600, 1.6), { duration: 0.01 }), 0);
+      section("#alu-sect", 0.5);
+
+      // Bottle: the reading appears (1.5).
+      tl.set("#alu-tag", at(178, 640), 0);
+      wipe("#alu-tag", 1.5);
+
+      // Node (5.5).
+      draw("#alu-l0", 3.6, 0.4);
+      wipe("#alu-node", 4.2);
+      wipe("#alu-node-l", 5.5);
+      hop("#alu-tag", "#alu-t0", 5.7, 440, 572);
+
+      // WT32 (11.5) over UART (13.0).
+      camTo(10.3, 720, 600, 1.6);
+      draw("#alu-l1", 10.6, 0.4);
+      wipe("#alu-wt32", 11.0);
+      wipe("#alu-wt32-l", 11.5);
+      wipe("#alu-uart", 13.0);
+      hop("#alu-tag", "#alu-t1", 13.3, 820, 572);
+
+      // Display branch (19.5): a copy of the reading climbs the elbow to the display.
+      camTo(18.0, 990, 420, 1.3);
+      draw("#alu-l2", 18.8, 0.6);
+      wipe("#alu-disp", 19.2);
+      wipe("#alu-disp-l", 19.5);
+      wipe("#alu-line", 20.5);
+      tl.set("#alu-tag-b", at(820, 572), 0);
+      tl.set("#alu-tag-b", { opacity: 1 }, 20.8);
+      draw("#alu-t2", 20.8, 1.0);
+      tl.to("#alu-tag-b", { keyframes: [
+        { y: 265, duration: 0.45, ease: "power2.in" },
+        { x: 1220, y: 222, duration: 0.55, ease: "power2.out" },
+      ] }, 20.8);
+
+      // Internet to the database: HTTPS (27.0), Supabase (31.0).
+      camTo(25.3, 1100, 560, 1.4);
+      draw("#alu-l3", 26.0, 0.4);
+      wipe("#alu-supa", 26.3);
+      wipe("#alu-https", 27.0);
+      hop("#alu-tag", "#alu-t3", 27.2, 1220, 572);
+      wipe("#alu-supa-l", 31.0);
+
+      // Dashboard (37.5).
+      camTo(35.0, 1400, 600, 1.4);
+      draw("#alu-l4", 36.0, 0.4);
+      wipe("#alu-dash", 36.3);
+      wipe("#alu-dash-l", 37.5);
+      hop("#alu-tag", "#alu-t4", 37.6, 1630, 564);
+
+      // Pull back to the whole route (45 frames).
+      camTo(39.0, 960, 540, 1.0);
+
+      window.__timelines["alur"] = tl;
+    })();
+  </script>
+</template>

@@ -57,35 +57,44 @@ SHOTS (seconds; camera states as (cx, cy, k)):
   7.9       Click the token field (tap). 8.3–10.92 17 dots type in, 164 ms apart (typing
             ticks); the button turns blue on the first dot. Cap 2 "Sign in with the
             device token" at 9.1.
-  13.0      Click "Sign in" (tap) -> "Verifying token" (still) until 14.6.
-  14.6–16.4 The app's own hand-off clip; camera pulls back to (720,405,1.12) 14.6–17.2,
-            then creeps 17.2–21.2. Cap 3 "The live experiment, at a glance" at 16.0.
+  13.0      Click "Sign in" (tap) -> "Verifying token" (still) until 14.6. Camera pulls
+            back to (720,405,1.12) 13.6–15.8, so the sign-in lockup plays in the middle.
+  14.6–16.4 The app's own sign-in transition (brandTransition.ts): the login logo lifts
+            into the centred RuSim lockup, then the dashboard zooms out of the sidebar
+            mark (all motion over by 15.93). Creep 17.2–21.2. Cap 3 "The live experiment,
+            at a glance" at 16.0.
   21.2–23.8 Camera to strip + KPIs (836,470,1.45). Cap 4 "All 24 chambers. Silent ones
             turn amber" at 22.0. Cursor points at amber 07 (23.0–24.6), then moves to 03.
   27.7      Click 03 (tap): clip 1.4 s, cell turns black, five values tick in.
             Cap 5 "Pick one to read its five sensors" at 28.2. Creep 29.2–34.0.
   34.0–36.4 Camera to the nav (380,300,1.6). 36.9 click "Experiment history" (tap),
             clip 0.6 s. Cap 6 "Look back at past experiments" at 37.4.
-  38.1–40.6 Camera to the list (836,380,1.55). 42.9 click Experiment 4 (tap).
-  43.2–46.4 Camera down to the detail (836,905,1.35). Cap 7 "Open a run, then pick the
+  38.1–40.6 Camera to the list (836,380,1.55). 42.9 click Experiment 4, the third row
+            (Experiments 6 and 5 are newer) (tap).
+  43.2–46.4 Camera down to the detail (836,1019,1.35). Cap 7 "Open a run, then pick the
             chamber" at 43.8. 47.1 pick Chamber 3 (tap): clip 1.1 s, pH chart draws.
-  50.6–57.0 Pan down the five charts to CH4 (836,2131,1.55). Cap 8 "Every sensor,
+  50.6–57.0 Pan down the five charts to CH4 (836,2245,1.55). Cap 8 "Every sensor,
             every reading of the run" at 51.2.
-  60.0      Hover the lowest CH4 point: tooltip. Push to (620,2185,2.0) 60.4–63.2,
+  60.0      Hover the lowest CH4 point: tooltip. Push to (620,2299,2.0) 60.4–63.2,
             creep 63.2–66.8. Cap 9 "Hover any point for its value and time" at 60.4.
-  66.8–70.0 Camera back to the tabs (836,760,1.55). 72.1 click "Results" (tap): clip.
+  66.8–70.0 Camera back to the tabs (836,874,1.55). 72.1 click "Results" (tap): clip.
             Cap 10 "Mean, min and max for every chamber" at 72.8. Camera to the table
-            (836,1037,1.55) 73.2–75.8.
-  80.0–82.6 Camera to the CSV button (836,676,1.55). 83.1 click (tap): the button grows
+            (836,1151,1.55) 73.2–75.8.
+  80.0–82.6 Camera to the CSV button (836,790,1.55). 83.1 click (tap): the button grows
             into the CSV sheet (1.2 s), lines arrive 140 ms apart from 84.3 (ticks);
             holds to 92.8, shrinks back 0.9 s. Cap 11 "Export exactly the rows you see
             as CSV" at 83.8.
-  93.8–96.2 Camera to the nav. 96.5 click "Compare" (tap): clip.
-            Cap 12 "Overlay chambers from any experiment" at 97.2.
-  97.8–100.2 Camera to the selection (836,440,1.45). 102.3 pick Chamber 3; 104.3 "Add
-            chamber": clip, blue series draws. 109.1 pick Experiment 2; 111.1 "Add
-            chamber": clip, green series draws (all clicks tap).
-  113.8–116.4 Camera to the chart (836,610,1.5), creep 116.4–121.2. Cap 13 "Chamber 3
+  93.8–96.2 Camera to the nav. 96.5 click "Compare" (tap): clip; the view opens on one
+            row, Experiment 6 · Chamber 1 (the newest run). Cap 12 "Overlay chambers from
+            any experiment" at 97.2.
+  97.8–100.2 Camera to the selection (836,470,1.45). Each row is edited in place, and
+            every change is its recorded clip (the chart line moves to the new data):
+            101.3 row 1 Experiment -> Experiment 4; 103.1 row 1 Chamber -> Chamber 3;
+            104.9 "Add chamber" (row 2 appears as Experiment 4 · Chamber 4, both series
+            redraw); camera follows the chart down to (836,500,1.45) 105.4–107.8;
+            107.3 row 2 Experiment -> Experiment 2; 109.3 row 2 Chamber -> Chamber 3
+            (all clicks tap).
+  113.8–116.4 Camera to the chart (836,650,1.5), creep 116.4–121.2. Cap 13 "Chamber 3
             in two runs, on one chart" at 114.8.
   121.2–124.0 Pull back wide (720,425,1.12). Cap 14 (claim) "Watch it live. Look back.
             Compare." at 122.0. Creep about the mark to (703.27,415.46,1.148) 124.0–128.8:

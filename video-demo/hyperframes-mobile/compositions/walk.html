@@ -83,7 +83,7 @@
       left: 0;
       top: 0;
       width: 390px;
-      height: 2562px;
+      height: 2650px;
       transform: translateY(calc(var(--sy) * -1px));
     }
     .shot {
@@ -285,16 +285,17 @@
                 <div id="walk-ov-verify" class="clip layer" data-start="13" data-duration="1.6" data-track-index="1" style="z-index: 4">
                   <img class="shot" src="assets/screens/login-verifying.png" alt="" style="clip-path: inset(580px 8px 138px 8px)" />
                 </div>
-                <!-- Sign-in hand-off: the dashboard fades in, as the app does it. -->
+                <!-- Sign-in transition, as the app plays it: the logo lifts into the centred lockup, then
+                     the dashboard zooms out of the sidebar mark. -->
                 <video id="walk-v-handoff" class="clip shot" src="assets/clips/handoff.mp4" muted playsinline
                   data-start="14.6" data-duration="1.8" data-track-index="0" style="z-index: 1"></video>
-                <!-- Monitoring. The chamber is tapped with the page scrolled 219 px. -->
+                <!-- Monitoring. The chamber is tapped with the page scrolled 249 px. -->
                 <img id="walk-s-mon1" class="clip shot" src="assets/screens/mon-ch1.png" alt=""
-                  data-start="16.4" data-duration="11.3333" data-track-index="0" style="height: 1465px; z-index: 1" />
+                  data-start="16.4" data-duration="11.3333" data-track-index="0" style="height: 1487px; z-index: 1" />
                 <video id="walk-v-mon3" class="clip shot" src="assets/clips/mon-ch3.mp4" muted playsinline
-                  data-start="27.7333" data-duration="1.3667" data-media-start="0.0334" data-track-index="0" style="top: 219px; z-index: 1"></video>
+                  data-start="27.7333" data-duration="1.3667" data-media-start="0.0334" data-track-index="0" style="top: 249px; z-index: 1"></video>
                 <img id="walk-s-mon3" class="clip shot" src="assets/screens/mon-ch3.png" alt=""
-                  data-start="29.1" data-duration="6.6333" data-track-index="0" style="height: 1465px; z-index: 1" />
+                  data-start="29.1" data-duration="6.6333" data-track-index="0" style="height: 1495px; z-index: 1" />
                 <!-- The drawer, then Experiment history. -->
                 <video id="walk-v-drawer-h" class="clip shot" src="assets/clips/drawer-h.mp4" muted playsinline
                   data-start="35.7333" data-duration="0.3667" data-media-start="0.0334" data-track-index="0" style="z-index: 1"></video>
@@ -305,18 +306,18 @@
                 <img id="walk-s-hlist" class="clip shot" src="assets/screens/hist-list.png" alt=""
                   data-start="37.5" data-duration="5.52" data-track-index="0" style="z-index: 1" />
                 <img id="walk-s-hexp4" class="clip shot" src="assets/screens/hist-exp4.png" alt=""
-                  data-start="42.9" data-duration="5.3" data-track-index="1" style="height: 2562px; z-index: 2" />
+                  data-start="42.9" data-duration="5.3" data-track-index="1" style="height: 2650px; z-index: 2" />
                 <video id="walk-v-hch3" class="clip shot" src="assets/clips/hist-ch3.mp4" muted playsinline
-                  data-start="47.1" data-duration="1.1" data-track-index="2" style="top: 538px; z-index: 3"></video>
+                  data-start="47.1" data-duration="1.1" data-track-index="2" style="top: 626px; z-index: 3"></video>
                 <img id="walk-s-hch3" class="clip shot" src="assets/screens/hist-exp4-ch3.png" alt=""
-                  data-start="48.2" data-duration="23.9333" data-track-index="0" style="height: 2562px; z-index: 1" />
+                  data-start="48.2" data-duration="23.9333" data-track-index="0" style="height: 2650px; z-index: 1" />
                 <img id="walk-s-tip" class="clip shot" src="assets/screens/hist-ch4-tip.png" alt=""
                   data-start="60" data-duration="6.95" data-track-index="1"
-                  style="height: 2562px; z-index: 2; clip-path: inset(1978px 16px 310px 16px)" />
+                  style="height: 2650px; z-index: 2; clip-path: inset(2066px 16px 310px 16px)" />
                 <video id="walk-v-hres" class="clip shot" src="assets/clips/hist-results.mp4" muted playsinline
-                  data-start="72.1333" data-duration="0.4667" data-media-start="0.0334" data-track-index="2" style="top: 538px; z-index: 3"></video>
+                  data-start="72.1333" data-duration="0.4667" data-media-start="0.0334" data-track-index="2" style="top: 626px; z-index: 3"></video>
                 <img id="walk-s-hres" class="clip shot" src="assets/screens/hist-results.png" alt=""
-                  data-start="72.6" data-duration="22.8333" data-track-index="1" style="height: 1568px; z-index: 2" />
+                  data-start="72.6" data-duration="22.8333" data-track-index="1" style="height: 1656px; z-index: 2" />
                 <!-- The drawer, then Compare. -->
                 <video id="walk-v-drawer-c" class="clip shot" src="assets/clips/drawer-c.mp4" muted playsinline
                   data-start="95.4333" data-duration="0.3667" data-media-start="0.0334" data-track-index="0" style="z-index: 3"></video>
@@ -324,22 +325,22 @@
                   data-start="95.8" data-duration="0.7333" data-track-index="0" style="z-index: 3" />
                 <video id="walk-v-nav-c" class="clip shot" src="assets/clips/nav-c.mp4" muted playsinline
                   data-start="96.5333" data-duration="0.5667" data-media-start="0.0334" data-track-index="0" style="z-index: 3"></video>
-                <img id="walk-s-cmp0" class="clip shot" src="assets/screens/cmp-empty.png" alt=""
-                  data-start="97.1" data-duration="4.3" data-track-index="0" style="z-index: 1" />
-                <img id="walk-s-cmp1e" class="clip shot" src="assets/screens/cmp-add1-exp.png" alt=""
-                  data-start="101.3" data-duration="1.1" data-track-index="1" style="z-index: 2" />
-                <img id="walk-s-cmp1p" class="clip shot" src="assets/screens/cmp-add1-picked.png" alt=""
-                  data-start="102.3" data-duration="2.0333" data-track-index="2" style="z-index: 3" />
-                <video id="walk-v-cmp1" class="clip shot" src="assets/clips/cmp-add1.mp4" muted playsinline
+                <!-- Compare opens on one row (the newest run, Chamber 1); each row is edited in place. A
+                     select change is a still; "Add chamber" is its clip. -->
+                <img id="walk-s-cmp0" class="clip shot" src="assets/screens/cmp-start.png" alt=""
+                  data-start="97.1" data-duration="4.3" data-track-index="0" style="height: 1008px; z-index: 1" />
+                <img id="walk-s-cmp1e" class="clip shot" src="assets/screens/cmp-r1-exp.png" alt=""
+                  data-start="101.3" data-duration="1.1" data-track-index="1" style="height: 1008px; z-index: 2" />
+                <img id="walk-s-cmp1c" class="clip shot" src="assets/screens/cmp-r1-ch.png" alt=""
+                  data-start="102.3" data-duration="2.0333" data-track-index="2" style="height: 1008px; z-index: 3" />
+                <video id="walk-v-cmpadd" class="clip shot" src="assets/clips/cmp-add.mp4" muted playsinline
                   data-start="104.3333" data-duration="1.2667" data-media-start="0.0334" data-track-index="0" style="z-index: 1"></video>
-                <img id="walk-s-cmp1" class="clip shot" src="assets/screens/cmp-add1.png" alt=""
-                  data-start="105.6" data-duration="3.6" data-track-index="0" style="height: 979px; z-index: 1" />
-                <img id="walk-s-cmp2p" class="clip shot" src="assets/screens/cmp-add2-picked.png" alt=""
-                  data-start="109.1" data-duration="2.0333" data-track-index="1" style="height: 979px; z-index: 2" />
-                <video id="walk-v-cmp2" class="clip shot" src="assets/clips/cmp-add2.mp4" muted playsinline
-                  data-start="111.1333" data-duration="1.2667" data-media-start="0.0334" data-track-index="0" style="top: 135px; z-index: 1"></video>
-                <img id="walk-s-cmp2" class="clip shot" src="assets/screens/cmp-add2.png" alt=""
-                  data-start="112.4" data-duration="12.0333" data-track-index="0" style="height: 1049px; z-index: 1" />
+                <img id="walk-s-cmpadd" class="clip shot" src="assets/screens/cmp-add.png" alt=""
+                  data-start="105.6" data-duration="18.8333" data-track-index="0" style="height: 1251px; z-index: 1" />
+                <img id="walk-s-cmp2e" class="clip shot" src="assets/screens/cmp-r2-exp.png" alt=""
+                  data-start="109.1" data-duration="15.3333" data-track-index="1" style="height: 1251px; z-index: 2" />
+                <img id="walk-s-cmp2c" class="clip shot" src="assets/screens/cmp-r2-ch.png" alt=""
+                  data-start="111.1" data-duration="13.3333" data-track-index="2" style="height: 1251px; z-index: 3" />
                 <!-- The drawer once more: the RuSim mark the camera zooms through. -->
                 <video id="walk-v-drawer-e" class="clip shot" src="assets/clips/drawer-end.mp4" muted playsinline
                   data-start="124.4333" data-duration="0.3667" data-media-start="0.0334" data-track-index="0" style="z-index: 1"></video>
@@ -372,7 +373,7 @@
     <div id="walk-csv" class="clip" data-start="83.1" data-duration="10.7" data-track-index="6" data-hold>
       <div id="walk-sheet">
         <div id="walk-sheet-head">
-          <span id="walk-sheet-name">experiment-4-readings-2026-11-26T10-12-55.csv</span>
+          <span id="walk-sheet-name">experiment-4-readings-2026-11-28T05-40-34.csv</span>
           <span id="walk-sheet-meta">128 readings · Experiment 4</span>
         </div>
         <div id="walk-sheet-lines">
@@ -423,7 +424,7 @@
       let sy = 0;
       tl.set(RIG, { "--cx": 195, "--cy": 422, "--k": 0.98, "--sy": 0, "--px": 195, "--py": 422, "--press": 1 }, 0);
       // Baselines for elements tweened more than once (they are hidden until their clip starts).
-      tl.set("#walk-sheet", { x: 218.5, y: -113.3, scale: 0.207 }, 0);
+      tl.set("#walk-sheet", { x: 218.5, y: -117.9, scale: 0.207 }, 0);
       tl.set("#walk-wash", { opacity: 0 }, 0);
       const camTo = (t, d, cx, cy, k, ease = "power2.inOut") => {
         tl.fromTo(RIG, { "--cx": cam.cx, "--cy": cam.cy, "--k": cam.k }, { "--cx": cx, "--cy": cy, "--k": k, duration: d, ease, ...NI }, t);
@@ -480,17 +481,18 @@
       tl.fromTo("#walk-cover-bar", { scaleX: 16 / 17 }, { scaleX: 0, duration: 17 * 0.164, ease: "steps(16)", ...NI }, 8.3);
       capInk("walk-cap-2", 9.1, 14.4);
       tap(13.0, 195, 676);
-      camTo(14.6, 2.6, ...WIDE);
+      // Pull back while the token is verified, so the sign-in lockup plays in the middle of the frame.
+      camTo(13.6, 2.2, ...WIDE);
       capLine("walk-cap-3", 16.0, 21.0);
       creep(17.2, 4.0);
 
       // ===== Monitoring (16.4 – 36.9) =====
-      camTo(21.2, 2.6, 195, 341, 2.35);
+      camTo(21.2, 2.6, 195, 443, 2.35);
       capWords("walk-cap-4", 22.0, 27.5);
       // Pull back while the page scrolls up, so the chamber grid and the five sensors share a screen.
-      scrollTo(25.6, 1.8, 219);
+      scrollTo(25.6, 1.8, 249);
       camTo(25.6, 1.8, ...WIDE);
-      tap(27.7, 168.5, 61);
+      tap(27.7, 168.5, 133);
       capInk("walk-cap-5", 28.2, 36.4);
       camTo(29.2, 2.6, 195, 650, 2.2);
       // Back to the top for the menu.
@@ -502,41 +504,41 @@
 
       // ===== Experiment history (36.9 – 96.5) =====
       camTo(38.1, 2.5, 195, 355, 2.25);
-      tap(42.9, 195, 326);
+      tap(42.9, 195, 410);
       fadeIn("#walk-s-hexp4", 42.9);
-      scrollTo(43.2, 3.2, 538);
+      scrollTo(43.2, 3.2, 626);
       camTo(43.2, 3.2, 195, 640, 2.25);
       capWords("walk-cap-7", 43.8, 50.4);
       tap(47.1, 195, 468);
       // Down the five charts to CH4.
-      scrollTo(50.6, 6.4, 1693);
+      scrollTo(50.6, 6.4, 1781);
       camTo(50.6, 6.4, 195, 422, 2.0);
       capInk("walk-cap-8", 51.2, 59.8);
-      tap(60.0, 141.5, 492.5);
+      tap(60.0, 142, 493);
       fadeIn("#walk-s-tip", 60.0, 0.14);
       camTo(60.4, 2.8, 170, 470, 3.2);
       capLine("walk-cap-9", 60.4, 66.6);
       creep(63.2, 3.6);
       tl.fromTo("#walk-s-tip", { opacity: 1 }, { opacity: 0, duration: 0.12, ...NI }, 66.8);
-      scrollTo(66.8, 3.2, 538);
+      scrollTo(66.8, 3.2, 626);
       camTo(66.8, 3.2, 195, 470, 2.2);
       tap(72.1, 183.5, 375);
       capWords("walk-cap-10", 72.8, 80.0);
-      scrollTo(73.2, 2.6, 720);
+      scrollTo(73.2, 2.6, 808);
       camTo(73.2, 2.6, 195, 534, 1.44);
       creep(75.8, 4.2);
-      scrollTo(80.0, 2.6, 538);
+      scrollTo(80.0, 2.6, 626);
       camTo(80.0, 2.6, 195, 245, 2.3);
-      tap(83.1, 290, 194);
+      tap(83.1, 290, 192);
 
       // The button becomes the CSV sheet: uniform scale from the button's place on screen
-      // (centre 1178.5, 342.7; 289.8 px wide = 0.207 of the sheet).
+      // (centre 1178.5, 338.1; 289.8 px wide = 0.207 of the sheet).
       tl.fromTo("#walk-wash", { opacity: 0 }, { opacity: 0.86, duration: 0.6, ease: "power1.out", ...NI }, 83.2);
-      tl.fromTo("#walk-sheet", { x: 218.5, y: -113.3, scale: 0.207, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.2, ease: "power3.out", ...NI }, 83.1);
+      tl.fromTo("#walk-sheet", { x: 218.5, y: -117.9, scale: 0.207, opacity: 0 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 1.2, ease: "power3.out", ...NI }, 83.1);
       tl.fromTo("#walk-sheet .csv.head", { opacity: 0 }, { opacity: 1, duration: 0.2, ...NI }, 84.1);
       tl.fromTo("#walk-sheet .csv:not(.head)", { opacity: 0 }, { opacity: 1, duration: 0.2, stagger: 0.14, ...NI }, 84.3);
       capInk("walk-cap-11", 83.8, 93.2);
-      tl.fromTo("#walk-sheet", { x: 0, y: 0, scale: 1 }, { x: 218.5, y: -113.3, scale: 0.207, duration: 0.9, ease: "power3.in", ...NI }, 92.8);
+      tl.fromTo("#walk-sheet", { x: 0, y: 0, scale: 1 }, { x: 218.5, y: -117.9, scale: 0.207, duration: 0.9, ease: "power3.in", ...NI }, 92.8);
       tl.fromTo("#walk-sheet", { opacity: 1 }, { opacity: 0, duration: 0.3, ...NI }, 93.4);
       tl.fromTo("#walk-wash", { opacity: 0.86 }, { opacity: 0, duration: 0.8, ease: "power1.in", ...NI }, 92.9);
 
@@ -547,18 +549,21 @@
       tap(96.5, 159.5, 331);
       capLine("walk-cap-12", 97.2, 113.6);
       camTo(97.8, 2.4, 195, 380, 2.3);
-      tap(101.3, 195, 281);
+      // Row 1: Experiment 6 · Chamber 1 -> Experiment 4 -> Chamber 3, then "Add chamber".
+      tap(101.3, 178, 303);
       fadeIn("#walk-s-cmp1e", 101.3, 0.1);
-      tap(102.3, 195, 361);
-      fadeIn("#walk-s-cmp1p", 102.3, 0.1);
-      tap(104.3, 195, 413);
-      // The chart is below the fold: scroll so the controls and the chart share the screen.
-      scrollTo(105.6, 2.0, 135);
-      camTo(105.6, 2.0, 195, 472, 1.22);
-      tap(109.1, 195, 146);
-      fadeIn("#walk-s-cmp2p", 109.1, 0.1);
-      tap(111.1, 121.5, 278);
-      scrollTo(113.8, 2.6, 205);
+      tap(102.3, 178, 379);
+      fadeIn("#walk-s-cmp1c", 102.3, 0.1);
+      tap(104.3, 121.5, 476);
+      // Row 2 and the chart are below: scroll so they share the screen.
+      scrollTo(105.6, 2.0, 399);
+      camTo(105.6, 2.0, 195, 440, 1.2);
+      // Row 2: Experiment 4 · Chamber 4 -> Experiment 2 -> Chamber 3.
+      tap(109.1, 178, 119);
+      fadeIn("#walk-s-cmp2e", 109.1, 0.1);
+      tap(111.1, 178, 195);
+      fadeIn("#walk-s-cmp2c", 111.1, 0.1);
+      scrollTo(113.8, 2.6, 407);
       camTo(113.8, 2.6, 195, 630, 2.2);
       capWords("walk-cap-13", 114.8, 121.0);
       creep(116.4, 4.8);

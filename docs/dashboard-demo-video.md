@@ -16,7 +16,8 @@ It is a separate project from the Rust/fframes display video in the same folder
 
 The footage is the real app. Every screen is a capture of the dashboard on `master`
 running locally, signed in as development device 0. The app's own animations are
-recorded frame by frame, not redrawn.
+recorded frame by frame, not redrawn. The current captures (both films) were recorded on
+2026-11-28, after the Compare rows and the sign-in transition were added (`adda083`).
 
 ## Layout
 
@@ -101,8 +102,22 @@ Because of this, a recording is repeatable: the 480-frame login clip matches the
 earlier 252-frame take pixel for pixel over their common 8.4 s.
 
 The frames are encoded to H.264 with FFmpeg. After each recording, a still of the
-settled state is taken, and the film switches from the clip to the still on the
-clip's last frame. They differ in at most 0.2% of pixels.
+settled state is taken, and the film switches from the clip to the still once the clip's
+motion has ended. They differ in at most 0.33% of pixels.
+
+Three recordings need extra care:
+
+- **Sign-in.** The app plays a transition on a full-screen layer, `.brand-stage`
+  (`dashboard/src/brandTransition.ts`): the login logo lifts into a centred lockup, then the
+  dashboard zooms out of the sidebar mark. The dashboard is not mounted until the first phase
+  ends, and with time frozen that phase only ends when the frames advance it. So the
+  `handoff` clip starts on the frame the stage appears (not when Monitoring is loaded) and
+  records 90 frames. All motion is over after 40 frames (1.33 s).
+- **"Verifying token".** Its label fades in over 180 ms, and time is frozen when the still is
+  taken. The script moves every animation 400 ms on for that still, then back for the clip.
+- **Chart tooltip.** Chart dots no longer take the pointer; one transparent `.chart-hit`
+  rectangle does. A hover is cleared when the full-page screenshot resizes the viewport, so
+  the script clicks the point (on the phone, taps it), which pins the tooltip.
 
 The script also saves every target's rectangle (`capture.json`), downloads the CSV
 through the app's own button, and copies the BrandMark SVG.
@@ -156,10 +171,19 @@ tweens act on the same element and only the first may apply its start state earl
 - Monitoring shows the app's Preview data (experiment 999) with its "Preview" banner,
   because `DEV_FORCE_LIVE_EXPERIMENT` is 1 in `dashboard/src/monitoring.ts` and no
   experiment is live. Chambers 07 and 19 are the Preview's silent chambers.
-- History and Compare show the stored experiments of device 0 (Experiment 4, Chamber 3;
-  Compare adds Experiment 2, Chamber 3).
-- The end-card URL and the QR code point at the Netlify site, which serves the
-  2026-10-01 deploy, not `master`.
+- History lists seven stored experiments of device 0. The script opens Experiment 4 by name
+  (the third row; Experiments 6 and 5 are newer) and follows Chamber 3.
+- Compare opens on one row: the newest experiment and its first chamber (Experiment 6 ·
+  Chamber 1). Each row is an Experiment select and a Chamber select, edited in place. The
+  film changes row 1 to Experiment 4 · Chamber 3, clicks `Add chamber` (the new row copies
+  the last row's experiment with its next free chamber: Experiment 4 · Chamber 4), then
+  changes row 2 to Experiment 2 · Chamber 3. On desktop every change is a recorded clip,
+  because the app moves the chart line to the new data in about 0.5 s; on the phone the select
+  changes are stills and `Add chamber` is a clip.
+- The end-card URL and the QR code point at the Netlify site. Git-triggered builds stay
+  stopped (`stop_builds`); the team publishes manual production deploys instead. The latest
+  was published on 2026-11-27 at 04:50 UTC, after the Compare rows and the sign-in transition
+  (`adda083`), so the site shows what the film shows.
 
 ## Mobile version (`video-demo/hyperframes-mobile/`)
 
@@ -200,10 +224,11 @@ recording it lasts exactly one frame, which looks like a flicker. Each tap clip 
 one frame after its tap (`data-media-start="0.0334"`), and the still before it holds that
 frame.
 
-**Data.** The desktop film used Experiment 4 as the newest run. Since then Experiment 5 went
-live, so Monitoring shows its live readings instead of the Preview data, and it heads the
-history list. The script opens Experiment 4 by name, so History, the CSV and Compare show the
-same data as the desktop film.
+**Data.** Both films show the same data: no experiment was live on 2026-11-28, so Monitoring
+shows the Preview data with its banner. Both scripts open Experiment 4 by name, so History, the
+CSV and Compare match. A recording made while a run is live shows that run in Monitoring
+instead; the banner disappears and every position below it moves, so the camera, scroll and
+tap targets in `walk.html` must be updated from the new `capture.json`.
 
 To record it again (dev server running, as above):
 
@@ -218,17 +243,18 @@ The preview, checks and render use the same commands as above, run from
 
 ## Files and Git
 
-`video-demo/.gitignore` ignores `*.mp4` and `*.wav` in every subfolder, so
-`assets/clips/` and `assets/sfx/` are not tracked. The clips come back from
-`capture.ts`. The sounds are rebuilt from `video-demo/media/` (also not tracked) by
-`bash capture/build-sfx.sh`. `assets/qr.svg` is tracked (3 KB).
+The root `.gitignore` ignores `video-demo/hyperframes/assets/` and
+`video-demo/hyperframes-mobile/assets/` as a whole (since commit `294f0c9`), so no asset is
+in Git: not the screenshots, `capture.json`, the CSV, the fonts nor `qr.svg`. A fresh clone
+needs `capture.ts` (screens, clips, `capture.json`, CSV), `bash capture/build-sfx.sh` (sounds)
+and `capture/build-qr.py` (QR code); the fonts must be copied in by hand.
+`video-demo/.gitignore` also ignores `*.mp4` and `*.wav` in every subfolder.
 
 `video-demo/hyperframes/.gitignore` ignores `.hyperframes/` (the CLI's local state:
 snapshots, check reports, preview state and the undo history `video-state.json`, so
 `hyperframes history` only reaches back on this machine), `renders/` (rendered videos
 and their metadata) and `.capture-frames/` (temporary screenshots). The mobile project
-has the same `.gitignore`; its screenshots, `capture.json` and the CSV are tracked as in the
-desktop project.
+has the same `.gitignore`.
 
 ---
-Updated at 2026-11-26-17:30.
+Updated at 2026-11-30-13:17.

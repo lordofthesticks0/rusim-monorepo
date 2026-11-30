@@ -30,6 +30,8 @@ const VIEW = { width: 1440, height: 810 };
 const DPR = 8 / 3; // 1440 x 810 CSS px -> 3840 x 2160 device px
 const FPS = 30;
 const CHAMBER = "03"; // the chamber the film follows
+const EXPERIMENT = "Experiment 4"; // the concluded run the film opens (no longer the newest)
+const SECOND = "Experiment 2"; // the run Compare sets beside it
 const ROOT = resolve(import.meta.dir, "..");
 const SCREENS = join(ROOT, "assets/screens");
 const CLIPS = join(ROOT, "assets/clips");
@@ -190,17 +192,23 @@ await page.route("**/rpc/authenticate**", async (route) => {
   await new Promise((r) => setTimeout(r, 1500));
   await route.continue();
 });
-await sequence("handoff", 54, async () => {
+// The sign-in transition (brandTransition.ts): the login logo lifts into the centred
+// lockup, then the dashboard zooms out of the sidebar mark. The clip starts on the frame
+// the stage appears and runs 90 frames (3 s), past the end of both phases.
+await sequence("handoff", 90, async () => {
   await page.locator(".login-panel button[type=submit]").click();
   await page.waitForTimeout(250);
+  // Time is frozen here, and the new "Verifying token" label fades in over 180 ms, so the
+  // still is taken with every animation moved 400 ms on, then moved back for the clip.
+  await page.evaluate(() => (window as any).__seqSeek(400));
   await still("login-verifying", false);
+  await page.evaluate(() => (window as any).__seqSeek(0));
 }, {
   ready: async () => {
-    await page.locator(".presence-cell").nth(23).waitFor({ timeout: 30000 });
-    await page.locator(".kpi").nth(4).waitFor();
-    await page.waitForTimeout(400);
+    await page.locator(".brand-stage").waitFor({ timeout: 30000 });
   },
 });
+await page.locator(".presence-cell").nth(23).waitFor({ timeout: 30000 });
 await page.unroute("**/rpc/authenticate**");
 await thaw(1500);
 await parkMouse();
@@ -236,17 +244,19 @@ await sequence("nav-history", 18, () => page.locator(".nav-item", { hasText: "Ex
 await thaw(1200);
 await parkMouse();
 await still("hist-list");
-await rects("history", { list: page.locator('[aria-label="Experiments"]'), row4: page.locator(".row-button").first(), row2: page.locator(".row-button").nth(2) });
+const row = (label: string) => page.locator(".row-button", { hasText: new RegExp(`${label}(?!\\d)`) });
+await rects("history", { list: page.locator('[aria-label="Experiments"]'), rowFirst: page.locator(".row-button").first(), rowExp: row(EXPERIMENT) });
 
-// 5. Open Experiment 4 (the newest), then switch its charts to the chamber.
-await page.locator(".row-button").first().click();
+// 5. Open the run by name, then switch its charts to the chamber.
+await row(EXPERIMENT).click();
+await page.getByRole("heading", { name: new RegExp(`^${EXPERIMENT}$`) }).waitFor({ timeout: 30000 });
 await page.locator("select").first().waitFor({ timeout: 30000 });
 await page.waitForTimeout(2500);
 await parkMouse();
 await toTop();
 await still("hist-exp4");
 await rects("history", {
-  detail: page.getByRole("heading", { name: /^Experiment 4$/ }).locator("xpath=ancestor::*[self::section or self::div][1]"),
+  detail: page.getByRole("heading", { name: new RegExp(`^${EXPERIMENT}$`) }).locator("xpath=ancestor::*[self::section or self::div][1]"),
   csv: page.getByRole("button", { name: "Download CSV" }),
   tabReadings: page.getByRole("button", { name: "Chamber readings" }).or(page.getByRole("tab", { name: "Chamber readings" })),
   tabResults: page.getByRole("button", { name: "Results" }).or(page.getByRole("tab", { name: "Results" })),
@@ -272,7 +282,12 @@ const lowest = await ch4Points.evaluateAll((els) => {
   els.forEach((el, i) => { const y = el.getBoundingClientRect().y; if (y > bestY) { bestY = y; best = i; } });
   return best;
 });
-await ch4Points.nth(lowest).hover();
+// The dots no longer take the pointer (one transparent .chart-hit rect does). A hover alone
+// is cleared when the full-page screenshot resizes the viewport, so the point is clicked,
+// which pins it. The picture is the same as a hover.
+await ch4Points.nth(lowest).scrollIntoViewIfNeeded();
+const tipBox = (await ch4Points.nth(lowest).boundingBox())!;
+await page.mouse.click(tipBox.x + tipBox.width / 2, tipBox.y + tipBox.height / 2);
 await page.waitForTimeout(600);
 await rects("history", { tipPoint: ch4Points.nth(lowest) });
 await still("hist-ch4-tip");
@@ -302,38 +317,49 @@ manifest.data.csv = { file: `assets/data/${csvName}`, name: csvName, lines: csvL
 log(`csv ${csvName}: ${csvLines.length - 1} lines`);
 await parkMouse();
 
-// 9. Compare: nav, then two chambers added from two experiments.
+// 9. Compare. The view opens with one row (the newest experiment, its first chamber) and
+// draws it. The film then edits that row to Experiment 4 · Chamber 3, adds a second row and
+// edits it to Experiment 2 · Chamber 3. Every change is recorded, then held as a still.
 await page.locator(".nav-item", { hasText: "Compare" }).hover();
-await sequence("nav-compare", 18, () => page.locator(".nav-item", { hasText: "Compare" }).click());
-await thaw(1200);
+await sequence("nav-compare", 45, () => page.locator(".nav-item", { hasText: "Compare" }).click());
+await thaw(1500);
 await parkMouse();
-await still("cmp-empty");
+await still("cmp-start");
+const sel = (n: number) => page.locator(".compare-row select").nth(n);
+const addBtn = () => page.getByRole("button", { name: "Add chamber" });
 await rects("compare", {
-  expSelect: page.locator("select").nth(0),
-  chSelect: page.locator("select").nth(1),
-  add: page.getByRole("button", { name: "Add chamber" }),
+  panel: page.locator('[aria-label="Chambers to compare"]'),
+  r1Exp: sel(0),
+  r1Ch: sel(1),
+  add: addBtn(),
+  chart: page.locator('section[aria-label$="comparison"]'),
 });
-const addSeries = async (exp: string, n: number, name: string) => {
-  await page.locator("select").nth(0).selectOption({ label: exp });
-  await page.locator("select").nth(1).selectOption({ label: `Chamber ${Number(CHAMBER)}` });
-  await page.waitForTimeout(400);
-  await parkMouse();
-  await still(`${name}-picked`, false);
-  await page.getByRole("button", { name: "Add chamber" }).hover();
-  await sequence(name, 39, () => page.getByRole("button", { name: "Add chamber" }).click(), {
-    ready: () => page.locator('[aria-label="Series legend"] > *').nth(n - 1).waitFor({ timeout: 30000 }),
-  });
+const pick = async (n: number, label: string, name: string) => {
+  await sel(n).hover();
+  await sequence(name, 33, () => sel(n).selectOption({ label }));
   await thaw(1500);
   await parkMouse();
   await still(name);
 };
-await addSeries("Experiment 4", 1, "cmp-add1");
-await addSeries("Experiment 2", 2, "cmp-add2");
+await pick(0, EXPERIMENT, "cmp-r1-exp");
+await pick(1, `Chamber ${Number(CHAMBER)}`, "cmp-r1-ch");
+await addBtn().hover();
+await sequence("cmp-add", 39, () => addBtn().click(), {
+  ready: () => page.locator('[aria-label="Series legend"] > *').nth(1).waitFor({ timeout: 30000 }),
+});
+await thaw(1500);
+await parkMouse();
+await still("cmp-add");
+await rects("compare", { r2Exp: sel(2), r2Ch: sel(3), addAfter: addBtn() });
+await pick(2, SECOND, "cmp-r2-exp");
+await pick(3, `Chamber ${Number(CHAMBER)}`, "cmp-r2-ch");
 await rects("compare", {
-  chips: page.locator('[aria-label="Selected chambers"]'),
-  chart: page.locator("h3", { hasText: "comparison" }).locator("xpath=ancestor::*[self::section or self::article or self::div][2]"),
+  rows: page.locator(".compare-rows"),
+  chartAfter: page.locator('section[aria-label$="comparison"]'),
   legend: page.locator('[aria-label="Series legend"]'),
 });
+manifest.data.compare = await page.locator('[aria-label="Series legend"] > *').allInnerTexts();
+log(`compare legend: ${manifest.data.compare.join(" | ")}`);
 
 // 10. The RuSim mark, as the app draws it.
 manifest.data.brandMark = await page.locator("aside svg").first().evaluate((el) => {
