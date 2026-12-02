@@ -38,6 +38,11 @@ current_data = {
     'water_thr': 445,         # WATER_DRY_THRESHOLD reported by master
     'out_stop_thr': 385,      # OUT_PUMP_STOP_ADC reported by master
     'in_stop_thr': 535,       # IN_PUMP_STOP_ADC reported by master
+    'float_enabled': False,   # True when ENABLE_FLOAT_SENSORS == 1 on the master
+    'float_high': False,      # D8 short float switch tripped (HIGH = FULL)
+    'float_low': False,       # D9 long float switch tripped (LOW = EMPTY)
+    'float_anomaly': False,   # True when D9 == LOW and D8 == HIGH simultaneously
+    'float_state': '--',      # 'NORMAL' | 'FULL' | 'EMPTY' | 'ANOMALY' | '--'
     'leak_enabled': False,    # True only when ENABLE_LEAK_SENSOR == 1 on the master
     'pump_leak': False,       # pump leak fault flag on A8 (forced False when leak_enabled is False)
     'leak_adc': -1,           # 16-sample averaged pump leak sensor ADC on A8 (-1 when disabled)
@@ -94,11 +99,12 @@ traffic stays available without opening `/dev/ttyUSB0` a second time.
      target PWM ceilings (`pwm_d3`, `pwm_d7`, `pwm_d4`), live PWM outputs
      (`out_d3`, `out_d7`, `out_d4`), bath water level (`water_low`, `water_crit`,
      `water_full`, `water_adc`, `water_thr`, `out_stop_thr`, `in_stop_thr`),
-     optional pump leak sensor (`leak_enabled`, `pump_leak`,
+     magnetic float switches (`float_enabled`, `float_high`, `float_low`,
+     `float_anomaly`, `float_state`), optional pump leak sensor (`leak_enabled`, `pump_leak`,
      `leak_adc`, `leak_thr`; `pump_leak` is forced `False` and `leak_adc` `-1`
      when `leak_enabled` is false/absent), and `system_mode`.
   4. Anything else → `current_data.update(payload)`.
-- In `/status`, when `master_fresh` (`now_mono - last_master_rx_time < 12.0`) is `False`, `temp` and `bottle_avg_temp` are reported as `-999.0` and `water_adc` is invalidated to `-1` (so a stalled master does not freeze the displayed ADC); when `slave_fresh` (`now_mono - last_slave_rx_time < 12.0`) is `False`, `bottles` is returned as `[]` and `bottle_avg_temp` as `-999.0`.
+- In `/status`, when `master_fresh` (`now_mono - last_master_rx_time < 12.0`) is `False`, `temp` and `bottle_avg_temp` are reported as `-999.0`, `water_adc` is invalidated to `-1`, and `float_state` is reset to `'--'`; when `slave_fresh` (`now_mono - last_slave_rx_time < 12.0`) is `False`, `bottles` is returned as `[]` and `bottle_avg_temp` as `-999.0`.
 
 ### `polling_worker` (daemon thread)
 
@@ -166,9 +172,9 @@ traffic stays available without opening `/dev/ttyUSB0` a second time.
 
 Actuator modes are cached optimistically when a command is accepted, until the next `STATUS` reply overwrites them (polled every 0.5 s). The optimistic write reflects what the firmware will actually do:
 
-- Heater: `ON` caches `heater = True` only while `water_crit` is false (`water_adc > out_stop_thr`, `385`) and no leak trip is active.
+- Heater: `ON` caches `heater = True` only while `water_crit` is false (`water_adc > out_stop_thr`, `385`), `float_low` / `float_anomaly` are false, and no leak trip is active.
 - Pump 1: `ON` caches `pump1 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_full`; the master still honours `MODE_OFF`/leak).
 - Pump 2: `ON` caches `pump2 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_crit`; the master still honours `MODE_OFF`/leak).
 
 ---
-Updated at 2026-11-23-15:20.
+Updated at 2026-12-02-13:10.

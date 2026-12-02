@@ -159,6 +159,11 @@ current_data = {
     'water_thr': 445,
     'out_stop_thr': 385,
     'in_stop_thr': 535,
+    'float_enabled': False,
+    'float_high': False,
+    'float_low': False,
+    'float_anomaly': False,
+    'float_state': '--',
     'leak_enabled': False,
     'pump_leak': False,
     'leak_adc': -1,
@@ -850,6 +855,18 @@ def serial_worker():
                             current_data['out_stop_thr'] = int(payload.get('out_stop_thr', OUT_PUMP_STOP_ADC))
                         if 'in_stop_thr' in payload:
                             current_data['in_stop_thr'] = int(payload.get('in_stop_thr', IN_PUMP_STOP_ADC))
+                        float_enabled = bool(payload.get('float_enabled', 0))
+                        current_data['float_enabled'] = float_enabled
+                        if float_enabled:
+                            current_data['float_high'] = bool(payload.get('float_high', 0))
+                            current_data['float_low'] = bool(payload.get('float_low', 0))
+                            current_data['float_anomaly'] = bool(payload.get('float_anomaly', 0))
+                            current_data['float_state'] = str(payload.get('float_state', 'UNKNOWN'))
+                        else:
+                            current_data['float_high'] = False
+                            current_data['float_low'] = False
+                            current_data['float_anomaly'] = False
+                            current_data['float_state'] = '--'
                         leak_enabled = bool(payload.get('leak_enabled', 0))
                         current_data['leak_enabled'] = leak_enabled
                         if leak_enabled:
@@ -1142,6 +1159,7 @@ def status():
         res['temp'] = -999.0
         res['bottle_avg_temp'] = -999.0
         res['water_adc'] = -1
+        res['float_state'] = '--'
     if not slave_fresh:
         res['bottles'] = []
         res['bottle_avg_temp'] = -999.0
@@ -1193,8 +1211,11 @@ def control_api():
         water_adc = -1
     out_stop_thr = int(current_data.get('out_stop_thr', OUT_PUMP_STOP_ADC))
     in_stop_thr = int(current_data.get('in_stop_thr', IN_PUMP_STOP_ADC))
-    # Heater shares the OUT pump's debounced critical-dry cutoff.
-    heater_water_low = bool(current_data.get('water_crit')) or (0 <= water_adc <= out_stop_thr)
+    # Heater shares the OUT pump's critical-dry cutoff (A9 <= out_stop_thr OR D9 float low/anomaly).
+    float_dry = bool(current_data.get('float_enabled')) and (
+        bool(current_data.get('float_low')) or bool(current_data.get('float_anomaly'))
+    )
+    heater_water_low = bool(current_data.get('water_crit')) or float_dry or (0 <= water_adc <= out_stop_thr)
     leak_trip = bool(current_data.get('leak_enabled') and current_data.get('pump_leak'))
     heater_safety_trip = bool(heater_water_low or leak_trip)
 

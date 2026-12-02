@@ -6,21 +6,22 @@ Single-page kiosk dashboard rendered by Flask. The live copy uses a **CarPlay-st
 
 | Tab | Content |
 |---|---|
-| **Home (Water)** | Bath water temp card; avg bottle temp card (expandable per-bottle breakdown); system status card (`WATER LEVEL (A9)` with tap-to-expand ADC drawer, `HEATER (D5)`, `PUMP 1 (D3)`, `PUMP 2 (D7)`, `STIRRER (D4)`, and `EXHAUST FAN`; optional `PUMP LEAK (A8)` row and pills are hidden unless `leak_enabled` is true). |
+| **Home (Water)** | Bath water temp card; avg bottle temp card (expandable per-bottle breakdown); system status card (`WATER LEVEL (A9 · D8/D9)` with tap-to-expand 3-sensor drawer, `HEATER (D5)`, `PUMP 1 (D3)`, `PUMP 2 (D7)`, `STIRRER (D4)`, and `EXHAUST FAN`; optional `PUMP LEAK (A8)` row and pills are hidden unless `leak_enabled` is true). |
 | **Controls** | Per-actuator mode overrides (`AUTO` / `FORCE ON` / `OFF`) for `HEATER (D5)`, `PUMP 1 (D3)`, and `PUMP 2 (D7)`; temporary `0–255` MOSFET PWM speed controls labeled by pin (`Pin D3`, `Pin D7`, `Pin D4`) for water debit testing; stirrer schedule controller (`Pin D4`); bottle hysteresis target controls. |
 | **Bottle** | 4-bottle grid: temp, pH, methane ppm + mL, CO2 ppm + mL, pressure. Filters `data.bottles` to valid bottle IDs `1..4`, updates card titles and metric rows regardless of active tab, and resets the grid to `"Waiting for Sensor Data..."` whenever `data.bottles` becomes empty (e.g., when the slave goes offline for `>= 12 s`). `fmtMetric(v, u, sentinel, maxLimit)` displays `"Over Limit"` when a sensor reports its sentinel (`-1` / `-999`) or reaches/exceeds its upper limit (`>= 10000` ppm for methane, `>= 5000` ppm for CO2), while omitted/non-numeric fields (`ch4_ml`, `co2_ml`) continue to display `"Unavailable"`. |
 | **Logs (Data)** | List of CSV log files; live log inspector; LAN QR download and USB drive export. |
 | **Settings** | Pi perf strip (CPU load, RAM, SoC temp, SD storage, 5 V rail); packet statistics strip; device info (SSID/IP); refresh + shutdown; timezone + manual date/time. |
 
-## Expandable Water Level (`A9`) and Optional Pump Leak (`A8`) ADC Drawer
+## Expandable Water Level (`A9` · `D8`/`D9`) and Optional Pump Leak (`A8`) Drawer
 
 On the Home (`water`) tab, the right-hand system status card (`#waterStatusCard`) is clickable (`onclick="toggleWaterDetails()"`):
-- `WATER LEVEL (A9)` displays `NORMAL`, `FULL`, `LOW`, or `CRITICAL LOW` using the master's debounced flags (`data.water_crit`, `data.water_low`, `data.water_full`), with `0.5 s` trip and `1.5 s` leaky-bucket recovery:
-  - `CRITICAL LOW` reflects `data.water_crit` (tripped at `ADC <= out_stop_thr`, default `385`), when both the Heater and Pump 2 stop.
-  - `LOW` reflects `data.water_low` (tripped at `ADC <= water_thr`, default `445`), when Pump 2 is throttled to `100` PWM.
-  - `FULL` reflects `data.water_full` (tripped at `ADC >= in_stop_thr`, default `535`), when Pump 1 stops filling.
-- Tapping `#waterStatusCard` toggles `.expanded`, revealing `.water-adc-drawer` with the bath sensor pills:
-  - **BATH A9 ADC** (`#waterAdcVal`), **BATH VOLT** (`#waterVoltVal`), **BATH THR** (`#waterThrVal`, following `data.water_thr`), and **OUT PUMP STOP** (`#outPumpStopVal`, following `data.out_stop_thr`).
+- `WATER LEVEL (A9 · D8/D9)` displays `NORMAL`, `FULL`, `LOW`, `CRITICAL LOW`, or `SENSOR ANOMALY` using the master's combined 3-sensor flags (`data.float_anomaly`, `data.water_crit`, `data.water_low`, `data.water_full`):
+  - `SENSOR ANOMALY` reflects `data.float_anomaly` (`D9 LOW && D8 HIGH`), stopping Heater, Pump 1, and Pump 2 (`STOPPED (ANOMALY)`).
+  - `CRITICAL LOW` reflects `data.water_crit` (`A9 <= out_stop_thr`, default `385`, or `D9 LOW`), stopping Heater and Pump 2.
+  - `LOW` reflects `data.water_low` (`A9 <= water_thr`, default `445`), throttling Pump 2 to `100` PWM.
+  - `FULL` reflects `data.water_full` (`A9 >= in_stop_thr`, default `535`, or `D8 HIGH`), stopping Pump 1.
+- Tapping `#waterStatusCard` toggles `.expanded`, revealing `.water-adc-drawer` with six bath-sensor pills (two rows of 3):
+  - **BATH A9 ADC** (`#waterAdcVal`), **BATH VOLT** (`#waterVoltVal`), **BATH THR** (`#waterThrVal`, following `data.water_thr`), **OUT PUMP STOP** (`#outPumpStopVal`, following `data.out_stop_thr`), **FLOAT HIGH D8** (`#floatHighVal`: `OK (LOW)` / `FULL (HIGH)`), and **FLOAT LOW D9** (`#floatLowVal`: `OK (HIGH)` / `EMPTY (LOW)`).
 - Optional `PUMP LEAK (A8)` row (`#pumpLeakRow`) and its three drawer pills (`#leakAdcPill`, `#leakVoltPill`, `#leakThrPill`) are hidden (`display: none`) while `data.leak_enabled` is false (`ENABLE_LEAK_SENSOR == 0` in `master.cpp`).
 - Actuator badges reflect both the active mode and the master's debounced interlocks:
   - When an actuator's mode (`heater_mode`, `pump1_mode`, `pump2_mode`, `stir_mode`) is `OFF`, its Home tab badge explicitly displays `OFF` rather than `IDLE` or a sensor stop label, while the Controls tab `ON` / `OFF` / `AUTO` buttons (`updateActuatorButtons`) continuously sync with every `/status` poll.
@@ -46,4 +47,4 @@ Changing any slider or stepper button sends `POST /control` with `{"action": "mo
 - **Preserved current backend compatibility**: Uses the unified `POST /control` `pump` action (which controls both Pump 1 and Pump 2 together in `web_control.py`), `500 ms` `/status` polling (1.5 s live log tail), server clock synchronization (`data.clock`), `water_crit` / `water_low` / `water_full` status mapping, `OFF` / safety stop actuator badges with continuous Controls button sync, Bottle ID `1..4` filtering and empty-grid reset, and `"Over Limit"` formatting for methane (`>= 10000` ppm) and CO2 (`>= 5000` ppm).
 
 ---
-Updated at 2026-11-23-15:20.
+Updated at 2026-12-02-13:10.

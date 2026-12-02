@@ -16,6 +16,8 @@ a copy of this file.
 | D5 | Heater SSR (active HIGH trigger; `HIGH` = ON) |
 | D6 | System switch (input pull-up; `LOW` = OFF) |
 | D7 | Circulation Pump 2 MOSFET gate (active-HIGH PWM: `0`–`255`, Timer 4 `OC4B`) |
+| D8 | Short magnetic float switch (`INPUT_PULLUP`, wired to `GND`; `HIGH` = `FULL`, 50 ms debounce) |
+| D9 | Long magnetic float switch (`INPUT_PULLUP`, wired to `GND`; `LOW` = `EMPTY`, 50 ms debounce) |
 | A9 | 3-pin resistive water-level analog sensor (25 ms / 40 Hz ring-buffer sampling, 200 ms middle-4 trimmed mean, 100 ms asymmetric debounce) |
 | A8 | Optional pump leak analog sensor (`LEAK_THRESHOLD = 200`, disabled by default via `ENABLE_LEAK_SENSOR = 0`) |
 | Serial (USB) | 115200 to Raspberry Pi |
@@ -35,6 +37,7 @@ a copy of this file.
   - `waterDepleted` (Pump 2 throttle to `100` PWM): trips `<= 445`, clears above `445`
   - `inletWaterFull` (Pump 1 hard cutoff): trips `>= 535`, clears below `535`
   The three thresholds are RAM-only and set by the Pi with `THRESH:...`; they revert to these defaults on reboot.
+- Dual magnetic float switches (`D8` High / `D9` Low, `ENABLE_FLOAT_SENSORS = 1`, `FLOAT_DEBOUNCE_MS = 50`): `D9 HIGH + D8 LOW` = `NORMAL`, `D9 HIGH + D8 HIGH` = `FULL` (stops Pump 1), `D9 LOW + D8 LOW` = `EMPTY` (stops Heater & Pump 2), `D9 LOW + D8 HIGH` = `ANOMALY` (stops Heater, Pump 1, and Pump 2). Combined with `A9` via OR-cutoff dual-guard logic.
 
 ## Stirrer modes
 
@@ -52,11 +55,11 @@ a copy of this file.
 3. Poll slave #1 every 3500 ms with `#1:PING*` on `Serial1`.
 4. In `pollSlaveSerial(now)`, extract the `{...}` substring, validate `deserializeJson(doc, cleanJson)` and every bottle object (`isValidBottleObject`: `id` in `1..4`, no duplicates, required keys `temp`, `ph`, `methane`, `co2`, `press`), forward the validated JSON to the Pi over `Serial`, and compute the average bottle temperature.
 5. Read D6. `LOW` forces `MODE_OFF`.
-6. Water-level sampling & check: samples `A9` every `25 ms` into the 8-sample rolling ring buffer (`sampleWaterSensor()`), and every `100 ms` updates the debounced `waterCriticalLow`, `waterDepleted`, and `inletWaterFull` flags (`0.5 s` trip, `1.5 s` leaky-bucket recovery) with opposite-extreme mutual exclusion.
+6. Water-level sampling & check: debounces `D8` and `D9` (`50 ms`) every loop via `updateFloatPin()`/`evaluateFloatState()`, samples `A9` every `25 ms` into the 8-sample rolling ring buffer (`sampleWaterSensor()`), and every `100 ms` updates the debounced `A9` flags (`waterCriticalLow`, `waterDepleted`, `inletWaterFull`) with opposite-extreme mutual exclusion.
 7. Actuator control:
    - If `currentMode == MODE_OFF` or `pumpLeakDetected`: `forceAllOff()` cuts heater, both pumps, and stirrer immediately.
-   - If `inletWaterFull`: `resetMosfetOff(pump1Mosfet)` cuts Pump 1 immediately.
-   - If `waterCriticalLow`: `resetMosfetOff(pump2Mosfet)` and `driveHeater(false)` cut Pump 2 and the heater immediately.
+   - If `inletWaterFull || floatHighTripped`: Pump 1 ramps down (`slewMosfet(..., false)` in `AUTO`).
+   - If `waterCriticalLow || floatLowTripped`: Heater cuts off immediately (`driveHeater(false)`) and Pump 2 ramps down (`slewMosfet(..., false)` in `AUTO`). On float `ANOMALY` (`D9 LOW && D8 HIGH`), both high and low trips are active simultaneously.
    - Otherwise in `MODE_AUTO`:
      - pump: auto when bath and slave are healthy, or forced by override;
      - heater: hysteresis around the target, hard-off at the bath ceiling, or
@@ -87,7 +90,7 @@ thresholds.
 A `STATUS` command returns one JSON line with `type: master_status`,
 `water_temp`, `bottle_temp_avg`, `heater`, `pump`, `stirrer`, override modes,
 stirrer mode and timing, `stir_rem_sec`, `target_temp`, `hysteresis`,
-`water_low`, `water_crit`, `water_full`, `water_adc`, `water_thr`, `out_stop_thr`, `in_stop_thr`, and `system_mode`.
+`water_low`, `water_crit`, `water_full`, `water_adc`, `water_thr`, `out_stop_thr`, `in_stop_thr`, `float_enabled`, `float_high`, `float_low`, `float_anomaly`, `float_state`, and `system_mode`.
 
 ## Libraries
 
@@ -106,4 +109,4 @@ last successful hash is stored in
 [legacy-master.md](../legacy-master.md).
 
 ---
-Updated at 2026-11-23-15:20.
+Updated at 2026-12-02-13:10.

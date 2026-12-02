@@ -1819,11 +1819,15 @@
                 const outStopThr = Number.isFinite(Number(data.out_stop_thr)) && Number(data.out_stop_thr) > 0 ? Number(data.out_stop_thr) : DEFAULT_OUT_PUMP_STOP_ADC;
                 const inStopThr = Number.isFinite(Number(data.in_stop_thr)) && Number(data.in_stop_thr) > 0 ? Number(data.in_stop_thr) : DEFAULT_IN_PUMP_STOP_ADC;
                 const waterAdcValid = Number.isFinite(wAdc) && wAdc >= 0;
-                const criticalLow = data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr);
-                const fullLevel = data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr);
+                const floatEnabled = Boolean(data.float_enabled);
+                const floatHigh = floatEnabled && Boolean(data.float_high);
+                const floatLow = floatEnabled && Boolean(data.float_low);
+                const floatAnomaly = floatEnabled && Boolean(data.float_anomaly);
+                const criticalLow = (data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr)) || floatLow;
+                const fullLevel = (data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr)) || floatHigh;
                 const low = criticalLow || Boolean(data.water_low);
-                setText(DOM.water, criticalLow ? "CRITICAL LOW" : low ? "LOW" : fullLevel ? "FULL" : "NORMAL");
-                setClass(DOM.water, low ? "warning" : "on");
+                setText(DOM.water, floatAnomaly ? "SENSOR ANOMALY" : criticalLow ? "CRITICAL LOW" : low ? "LOW" : fullLevel ? "FULL" : "NORMAL");
+                setClass(DOM.water, (floatAnomaly || low) ? "warning" : "on");
 
                 const leakEnabled = Boolean(data.leak_enabled);
                 const leakDisplay = leakEnabled ? "" : "none";
@@ -1832,8 +1836,8 @@
                 setText(DOM.pumpLeak, leakFault ? "LEAK FAULT" : "DRY (OK)");
                 setClass(DOM.pumpLeak, leakFault ? "warning" : "on");
 
-                const heatStop = criticalLow || leakFault;
-                const heatStopLabel = leakFault ? "STOPPED (LEAK)" : "STOPPED (LOW WATER)";
+                const heatStop = criticalLow || floatAnomaly || leakFault;
+                const heatStopLabel = leakFault ? "STOPPED (LEAK)" : floatAnomaly ? "STOPPED (ANOMALY)" : "STOPPED (LOW WATER)";
                 const driveStop = leakFault;
                 const driveStopLabel = "STOPPED (LEAK)";
 
@@ -1854,7 +1858,7 @@
                 const p2Running = p2Mode !== "OFF" && Boolean(data.pump2 ?? data.pump) && !driveStop && !(p2Mode === "AUTO" && criticalLow);
                 const pumpRunning = p1Running || p2Running;
                 const pumpStopActive = !pBothOff && !pumpRunning && (driveStop || (pMode === "AUTO" && (criticalLow || fullLevel)));
-                const pumpStopLabel = driveStop ? driveStopLabel : criticalLow ? "STOPPED (CRITICAL LOW)" : "STOPPED (HIGH WATER)";
+                const pumpStopLabel = driveStop ? driveStopLabel : floatAnomaly ? "STOPPED (ANOMALY)" : criticalLow ? "STOPPED (CRITICAL LOW)" : "STOPPED (HIGH WATER)";
                 setText(DOM.homePumpLabel, `PUMP (${pMode})`);
                 setText(DOM.pump, pBothOff ? "OFF" : pumpRunning ? "RUNNING" : pumpStopActive ? pumpStopLabel : "IDLE");
                 setClass(DOM.pump, pumpRunning ? "on" : (pumpStopActive ? "warning" : ""));
