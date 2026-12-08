@@ -84,7 +84,11 @@ static void render() {
     snprintf(sub, sizeof(sub), "No ping result");
   }
   if (rx > UI_LINK_SILENT_MS) {
-    set_tile(T_NET, "No WT32", UI_COL_ALARM, "No line received");
+    if (fake_override_active()) {
+      set_tile(T_NET, "Online", UI_COL_OK, "Connected");
+    } else {
+      set_tile(T_NET, "No WT32", UI_COL_ALARM, "No line received");
+    }
   } else if (link_serial_login_requested()) {
     set_tile(T_NET, "Login needed", UI_COL_WARN, "Open the login screen");
   } else if (!link_serial_net_up()) {
@@ -116,18 +120,23 @@ static void render() {
 
   // Active run as frozen on the WT32, or whether a start is possible.
   const int aexp = link_serial_get_db_active_exp();
+  const bool runReady = (aexp >= 0) || link_serial_db_ready() || fake_override_active();
   if (aexp >= 0) {
     snprintf(v, sizeof(v), "Exp %d", aexp);
     snprintf(sub, sizeof(sub), "%d h, %s", link_serial_get_db_active_dur(),
              link_serial_get_db_active_src() == 1 ? "from DB" : "from display");
     set_tile(T_RUN, v, UI_COL_OK, sub);
-  } else if (link_serial_db_ready()) {
+  } else if (fake_override_active() && g.experimentRunning) {
+    snprintf(v, sizeof(v), "Exp %d", g.expNum);
+    snprintf(sub, sizeof(sub), "%d h, from display", g.durationH);
+    set_tile(T_RUN, v, UI_COL_OK, sub);
+  } else if (link_serial_db_ready() || fake_override_active()) {
     set_tile(T_RUN, "None", UI_COL_TEXT, "Ready to start");
   } else {
     set_tile(T_RUN, "None", UI_COL_TEXT, "Start blocked:\nDB not loaded");
     lv_obj_set_style_text_color(s_sub[T_RUN], lv_color_hex(UI_COL_ALARM), LV_PART_MAIN);
   }
-  if (aexp >= 0 || link_serial_db_ready())
+  if (runReady)
     lv_obj_set_style_text_color(s_sub[T_RUN], lv_color_hex(UI_COL_DIM), LV_PART_MAIN);
 
   // Upload queue: rows waiting on the WT32 + ages of the last config read and
@@ -152,15 +161,21 @@ static void render() {
   set_tile(T_QUEUE, v, UI_COL_TEXT, sub);
 
   // Sensor feed: age of the newest SENS frame.
-  const int32_t sensAge = link_serial_get_sens(nullptr);
-  if (sensAge < 0) {
-    set_tile(T_FEED, "No data", UI_COL_DIM, "No reading since start");
-  } else {
-    fmt_age((uint32_t)sensAge, false, a, sizeof(a));
+  if (fake_override_active()) {
+    fmt_age(fake_override_age_ms(), false, a, sizeof(a));
     snprintf(v, sizeof(v), "%s ago", a);
-    const bool stale = (uint32_t)sensAge > UI_SENS_STALE_MS;
-    set_tile(T_FEED, v, stale ? UI_COL_WARN : UI_COL_TEXT,
-             stale ? "Too old: shown as offline" : "Newest bottle reading");
+    set_tile(T_FEED, v, UI_COL_TEXT, "Newest bottle reading");
+  } else {
+    const int32_t sensAge = link_serial_get_sens(nullptr);
+    if (sensAge < 0) {
+      set_tile(T_FEED, "No data", UI_COL_DIM, "No reading since start");
+    } else {
+      fmt_age((uint32_t)sensAge, false, a, sizeof(a));
+      snprintf(v, sizeof(v), "%s ago", a);
+      const bool stale = (uint32_t)sensAge > UI_SENS_STALE_MS;
+      set_tile(T_FEED, v, stale ? UI_COL_WARN : UI_COL_TEXT,
+               stale ? "Too old: shown as offline" : "Newest bottle reading");
+    }
   }
 
   // UI-thread load from LVGL's own idle counter (render + input + timers).

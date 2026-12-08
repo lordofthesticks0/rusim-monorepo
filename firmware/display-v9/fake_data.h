@@ -65,6 +65,18 @@ void fake_init();  // initializes controls; all measured values start unavailabl
 bool sens_apply_real();
 // True while the applied WT32 sensor feed is live.
 bool sens_real_active();
+#if IS_DEBUG
+// Debug-only override: populates node 0 (4 bottles + trends) and chamber temp
+// with live-drifting synthetic values and bypasses the WT32 DB-ready gate.
+// Off on boot; toggled from /control.
+bool fake_override_active();
+void fake_override_set(bool on);
+uint32_t fake_override_age_ms();
+#else
+inline bool fake_override_active() { return false; }
+inline void fake_override_set(bool on) { (void)on; }
+inline uint32_t fake_override_age_ms() { return 0; }
+#endif
 // Every NULL field in every capacity slot (120 at boot). Diagnostics only.
 int fake_null_count();
 // NULL fields that count as alerts: only bottles on nodes that are online.

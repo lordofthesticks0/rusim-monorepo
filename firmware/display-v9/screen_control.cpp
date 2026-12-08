@@ -30,6 +30,9 @@ static lv_obj_t *s_stirrerState = nullptr;
 static lv_obj_t *s_btnPump = nullptr;
 static lv_obj_t *s_pumpState = nullptr;
 static lv_obj_t *s_intHint = nullptr;
+#if IS_DEBUG
+static lv_obj_t *s_btnFake = nullptr;
+#endif
 
 static void render() {
   if (s_setpoint == nullptr) return;
@@ -57,6 +60,21 @@ static void render() {
   lv_label_set_text(s_stirrerState, g.stirrerOn ? "Stirrers: On" : "Stirrers: Off");
   ui_hold_button_set_state(s_btnPump, g.pumpOn);
   lv_label_set_text(s_pumpState, g.pumpOn ? "Water pump: On" : "Water pump: Off");
+
+#if IS_DEBUG
+  if (s_btnFake != nullptr) {
+    const bool on = fake_override_active();
+    lv_label_set_text(lv_obj_get_child(s_btnFake, 0), on ? "DEBUG: Override ON" : "DEBUG: Override");
+    lv_obj_set_style_bg_color(s_btnFake, lv_color_hex(on ? UI_COL_WARN : UI_COL_CARD), LV_PART_MAIN);
+    lv_obj_set_style_bg_color(
+        s_btnFake,
+        on ? lv_color_darken(lv_color_hex(UI_COL_WARN), LV_OPA_20) : lv_color_hex(UI_COL_BAR),
+        LV_STATE_PRESSED);
+    lv_obj_set_style_border_width(s_btnFake, on ? 0 : 1, LV_PART_MAIN);
+    lv_obj_set_style_text_color(s_btnFake, on ? lv_color_white() : lv_color_hex(UI_COL_ACCENT),
+                                LV_PART_MAIN);
+  }
+#endif
 }
 
 void screen_control_refresh() { render(); }
@@ -86,6 +104,9 @@ void screen_control_hide() {
   s_btnPump = nullptr;
   s_pumpState = nullptr;
   s_intHint = nullptr;
+#if IS_DEBUG
+  s_btnFake = nullptr;
+#endif
 }
 
 static void on_temp(lv_event_t *e) {
@@ -140,6 +161,16 @@ static void on_int_test(lv_event_t *e) {
   if (s_intHint != nullptr) lv_label_set_text(s_intHint, "EXPERIMENT sent");
 }
 
+#if IS_DEBUG
+static void on_debug_override(lv_event_t *e) {
+  (void)e;
+  fake_override_set(!fake_override_active());
+  ui_update_status_bar();
+  ui_shell_on_data();
+  render();
+}
+#endif
+
 // "Label  [-]  value  [+]" stepper row inside a card.
 static lv_obj_t *mk_stepper_row(lv_obj_t *card, const char *label, int y, int bw, int bh,
                                 lv_event_cb_t cb, const lv_font_t *valueFont) {
@@ -174,8 +205,15 @@ void screen_control_show(lv_obj_t *parent) {
   ui_mk_page_title(parent, "Control", nullptr, nullptr);
 
   // Development tool (kept for now, audit 3.10): forces one EXPERIMENT line.
+#if IS_DEBUG
+  s_intHint = ui_mk_label(parent, "", 140, 18, 280, UI_COL_DIM, &lv_font_montserrat_14);
+  lv_obj_set_style_text_align(s_intHint, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+  s_btnFake = ui_mk_button(parent, "DEBUG: Override", 432, 6, 172, 40, UI_COL_CARD);
+  lv_obj_add_event_cb(s_btnFake, on_debug_override, LV_EVENT_CLICKED, nullptr);
+#else
   s_intHint = ui_mk_label(parent, "", 380, 18, 228, UI_COL_DIM, &lv_font_montserrat_14);
   lv_obj_set_style_text_align(s_intHint, LV_TEXT_ALIGN_RIGHT, LV_PART_MAIN);
+#endif
   lv_obj_t *push = ui_mk_button(parent, "Push EXPERIMENT", 616, 6, 168, 40, UI_COL_CARD);
   lv_obj_add_event_cb(push, on_int_test, LV_EVENT_CLICKED, nullptr);
 

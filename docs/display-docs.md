@@ -43,13 +43,13 @@ the layout, the colour rules and the refresh model; §15 describes the result.
 | `screen_setup.h/.cpp` | `/setup` first-class route: 280 px QR in a white 316 px box, numbered steps and a 28 px typed URL for `http://<WT32-IP>/`. The QR stays hidden (box shows a waiting note) until the WT32 reports an IP via `NET`; it is refreshed only when that IP changes. `ui_init()` opens the route first; the first `RESULT OK` routes home without touching run state. A later `LOGINREQ` (session expired) shows a modal + status chip instead of pulling the operator away (§11). `RESULT FAIL` shows retry text. No credential form or Wi-Fi provisioning. |
 | `touch.h` | Unchanged GT911 glue |
 | `ui_config.h` | Capacity (6 clusters × 4 bottles; all offline until reported), ranges, 2000 ms / 60 s timings, 1 s sensor apply / 90 s expiry, thresholds, pins, palette and colour rules, layout grid (`UI_BAR_H`, `UI_PAGE_TOP`, ...), `UI_DEG_C`, link-silence limit, `FW_VERSION`, `IS_DEBUG` |
-| `fake_data.h/.cpp` | `AppState g`: controls (incl. display-only `stirrerOn`/`pumpOn`, `expNumUserSet`, `runStartUnknown`) and real bottle values; `fake_alarm_count()` counts NULL fields on online nodes only (bell); `fake_init()` starts all nodes offline, bottles absent, readings/history unavailable; `sens_apply_real()` applies WT32 frames to node 0 and clears missing/expired data. Every sensor keeps its own 24-sample history (`trend[S_COUNT][UI_TREND_PTS]`, ~11.5 KB for all 24 slots). Bottle presence is independent of database capacity |
+| `fake_data.h/.cpp` | `AppState g`: controls (incl. display-only `stirrerOn`/`pumpOn`, `expNumUserSet`, `runStartUnknown`) and real bottle values; `fake_alarm_count()` counts NULL fields on online nodes only (bell); `fake_init()` starts all nodes offline, bottles absent, readings/history unavailable; `sens_apply_real()` applies WT32 frames to node 0 and clears missing/expired data. Under `IS_DEBUG=1`, `fake_override_set()` provides an opt-in (OFF on boot) live-drifting synthetic data override for node 0 (4 bottles + 24-sample trends + chamber temp). Every sensor keeps its own 24-sample history (`trend[S_COUNT][UI_TREND_PTS]`, ~11.5 KB for all 24 slots). Bottle presence is independent of database capacity |
 | `serial_cmd.h/.cpp` | Human-typeable debug protocol over USB serial (see §5). Display-local only; no `CREDS` or `AP` commands. |
 | `provision_ap.h/.cpp` | Removed. The display no longer provisions Wi-Fi or serves web pages; login is hosted by the WT32 (§12). |
 | `ui_shell.h/.cpp` | Status bar (labelled tabs, link chip, bell), content router with in-place refresh, severity-ranked modal, bell logic, overheat eval, boot run adoption and experiment-number suggestion (`ui_poll()`), shared experiment status text, `ui_mk_*` styled helpers and stepper auto-repeat (no LVGL theme is enabled, so all styling is explicit) |
 | `screen_home.h/.cpp` | `/home` "Overview": run card (progress arc, start/stop hold button, duration stepper locked while running, experiment status line) and status card (bottles, alerts, setpoint, chamber, stirrers, water pump) |
 | `screen_data.h/.cpp` | `/data` "Nodes": six cards (`Node 1`..`Node 6`, bottles reporting, missing readings, status dot); `/data/X`: back button + four bottle tiles (40 px temperature, state line); `/data/X/bottle_Y`: back button, five sensor tiles (selected = 3 px accent outline) and a trend card with an auto-ranged Y axis, min/max labels and the latest value. Operator-facing numbers are 1-based |
-| `screen_control.h/.cpp` | `/control`: setpoint card (−/+ 0.1 °C, 35.0–40.0, display only), experiment card (number and duration steppers with auto-repeat, status line), and a run card with the run hold button plus two equipment hold buttons, **Stirrers** and **Water pump** (display only, logic in the backlog). A title-row button sends one immediate `EXPERIMENT` line (development tool) |
+| `screen_control.h/.cpp` | `/control`: setpoint card (−/+ 0.1 °C, 35.0–40.0, display only), experiment card (number and duration steppers with auto-repeat, status line), and a run card with the run hold button plus two equipment hold buttons, **Stirrers** and **Water pump** (display only, logic in the backlog). Title-row development buttons: `Push EXPERIMENT` (sends one immediate `EXPERIMENT` line) and, when `IS_DEBUG=1`, `DEBUG: Override` (toggles synthetic node-0 sensor data and local run-start bypass) |
 | `screen_info.h/.cpp` | `/info` "System info": IP, network (same priority as the link chip), firmware, latest DB experiment, active run, upload queue, sensor-feed age, LVGL UI-thread load |
 | `metrics.h/.cpp` | Verification instrumentation, compiled only with `RUSIM_METRICS=1` (`display-v9-metrics`); empty inline hooks otherwise (§16) |
 | `screen_sleep.h/.cpp` | Idle timer on last-touch millis; backlight off after 60 s (`UI_SLEEP_MS`). The waking touch is swallowed (`sleep_filter_touch`); `sleep_wake()` turns it on for modals |
@@ -343,9 +343,12 @@ Full detail lives in `display-debug-flag.md`.
 
 Current effects: when `1`, `/setup` gains a `DEBUG: bypass login` button
 (`screen_setup.cpp`) that runs the normal success path — `g.loggedIn`,
-route to `/home` — without the WT32 `RESULT=success`, and
-the USB console accepts `W32CMD <line>`. Boot still starts at the login
-screen either way. Guarded by `#if IS_DEBUG`, so builds with `0` contain
+route to `/home` — without the WT32 `RESULT=success`, `/control` gains a
+`DEBUG: Override` toggle (`screen_control.cpp`) that populates Node 1's four
+bottles, trends, and chamber temperature with live-drifting values and bypasses
+the WT32 DB-ready start gate without marking the UI as fake, and the USB
+console accepts `W32CMD <line>`. Boot still starts at the login screen with
+override OFF either way. Guarded by `#if IS_DEBUG`, so builds with `0` contain
 none of the debug code.
 
 Note for future agents: use `IS_DEBUG` for anything intentionally gated,
@@ -441,4 +444,4 @@ and procedures: `verification-toolkit.md`.
 
 
 ---
-Updated at 2026-11-24-12:34.
+Updated at 2026-12-08-14:05.

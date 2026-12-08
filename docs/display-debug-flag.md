@@ -44,8 +44,8 @@ were verified with the current default (`1`) and earlier with `0`.
 
 | Flag | Behaviour |
 |---|---|
-| `1` (default) | `/setup` (the login screen) shows an extra `DEBUG: bypass login` button (`firmware/display-v9/screen_setup.cpp`). Tapping it runs the normal success path (`setup_close_success()`): sets `g.loggedIn`, stops the credential SoftAP, and routes to `/home` without waiting for the WT32 `RESULT=success`. The USB serial console also accepts `W32CMD <line>` (arbitrary link line) and prints it in the `help` text (`serial_cmd.cpp`). |
-| `0` | No change. All debug UI and `W32CMD` compile out. |
+| `1` (default) | `/setup` (the login screen) shows an extra `DEBUG: bypass login` button (`firmware/display-v9/screen_setup.cpp`) that runs the normal success path (`setup_close_success()`: sets `g.loggedIn` and routes to `/home`) without waiting for the WT32 `RESULT OK`. `/control` shows a `DEBUG: Override` toggle button (`firmware/display-v9/screen_control.cpp`) that is OFF on boot; when toggled ON, `fake_override_set(true)` (`firmware/display-v9/fake_data.cpp`) populates Node 1's 4 bottles (all 5 sensors + 24-point trends) and `g.chamberTempC` with live-drifting values on the 1 s sensor timer, bypasses the WT32 DB-ready start gate, and presents normal status/feed labels without showing "fake" indicators on `/home`, `/data`, `/info`, or the status bar. Toggling it OFF clears the synthetic values and immediately restores the real WT32 feed state. The USB serial console also accepts `W32CMD <line>` (arbitrary link line) and prints it in the `help` text (`serial_cmd.cpp`). |
+| `0` | No change. All debug UI, the data override engine, and `W32CMD` compile out. |
 
 The boot still starts at the login screen in both modes; the flag only
 adds a way past it. Later `LOGINREQ` lines from the WT32 still route
@@ -61,4 +61,4 @@ back to `/setup`, where the button is available again.
   `ui_config.h` default back to `0`) and re-check `help` on the USB console.
 
 ---
-Updated at 2026-11-17-23:47.
+Updated at 2026-12-08-14:05.

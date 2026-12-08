@@ -166,6 +166,10 @@ uint32_t ui_exp_status_text(char *out, size_t n) {
   if (g.experimentRunning) {
     const int aexp = link_serial_get_db_active_exp();
     if (aexp < 0) {
+      if (fake_override_active()) {
+        snprintf(out, n, "Running exp %d: %d h, from display", g.expNum, g.durationH);
+        return UI_COL_OK;
+      }
       snprintf(out, n, "Running: configuration not reported yet");
       return UI_COL_WARN;
     }
@@ -175,6 +179,10 @@ uint32_t ui_exp_status_text(char *out, size_t n) {
     return UI_COL_OK;
   }
   if (!link_serial_db_ready()) {
+    if (fake_override_active()) {
+      snprintf(out, n, "Exp %d: %d h from display", g.expNum, g.durationH);
+      return UI_COL_OK;
+    }
     snprintf(out, n, "Start blocked: DB configuration not loaded");
     return UI_COL_ALARM;
   }
@@ -465,8 +473,10 @@ static void update_chip() {
   s_chipOpensSetup = false;
   const uint32_t rx = link_serial_rx_age_ms();
   if (rx > UI_LINK_SILENT_MS) {
-    text = "No WT32";
-    col = UI_COL_ALARM;
+    if (!fake_override_active()) {
+      text = "No WT32";
+      col = UI_COL_ALARM;
+    }
   } else if (link_serial_login_requested()) {
     text = "Login needed";
     col = UI_COL_WARN;
@@ -722,7 +732,7 @@ void ui_experiment_toggle() {
     // least one successful configuration pull since boot. Cached or local
     // configuration is not substituted, so the operator sees this block and
     // can retry once the link is live.
-    if (!link_serial_db_ready()) {
+    if (!link_serial_db_ready() && !fake_override_active()) {
       Serial.println("[RUN] blocked: no successful DB configuration pull yet");
       ui_modal_show_sev("Cannot start: DB configuration not loaded",
                         "The WT32 has not loaded the experiment configuration from\n"
