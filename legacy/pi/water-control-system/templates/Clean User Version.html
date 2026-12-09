@@ -1819,13 +1819,18 @@
                 const outStopThr = Number.isFinite(Number(data.out_stop_thr)) && Number(data.out_stop_thr) > 0 ? Number(data.out_stop_thr) : DEFAULT_OUT_PUMP_STOP_ADC;
                 const inStopThr = Number.isFinite(Number(data.in_stop_thr)) && Number(data.in_stop_thr) > 0 ? Number(data.in_stop_thr) : DEFAULT_IN_PUMP_STOP_ADC;
                 const waterAdcValid = Number.isFinite(wAdc) && wAdc >= 0;
+                const analogVisualOnly = Boolean(data.analog_visual_only);
                 const floatEnabled = Boolean(data.float_enabled);
                 const floatHigh = floatEnabled && Boolean(data.float_high);
                 const floatLow = floatEnabled && Boolean(data.float_low);
                 const floatAnomaly = floatEnabled && Boolean(data.float_anomaly);
-                const criticalLow = (data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr)) || floatLow;
-                const fullLevel = (data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr)) || floatHigh;
-                const low = criticalLow || Boolean(data.water_low);
+                const criticalLow = analogVisualOnly
+                    ? floatLow
+                    : ((data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr)) || floatLow);
+                const fullLevel = analogVisualOnly
+                    ? floatHigh
+                    : ((data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr)) || floatHigh);
+                const low = analogVisualOnly ? criticalLow : (criticalLow || Boolean(data.water_low));
                 setText(DOM.water, floatAnomaly ? "SENSOR ANOMALY" : criticalLow ? "CRITICAL LOW" : low ? "LOW" : fullLevel ? "FULL" : "NORMAL");
                 setClass(DOM.water, (floatAnomaly || low) ? "warning" : "on");
 

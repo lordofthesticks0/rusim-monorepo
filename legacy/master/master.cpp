@@ -16,7 +16,7 @@
 #define PUMP2_PIN         7     // Circulation Pump 2 MOSFET (Active-HIGH, PWM Timer 4 OC4B, Pumps OUT of reservoir)
 #define FLOAT_HIGH_PIN    51    // Short magnetic float switch (High water limit; INPUT_PULLUP, wired to GND)
 #define FLOAT_LOW_PIN     50    // Long magnetic float switch  (Low water limit;  INPUT_PULLUP, wired to GND)
-#define WATER_SENSOR_PIN  A9    // Analog water bath level probe (dry at or below waterDryThreshold)
+#define WATER_SENSOR_PIN  A9    // Analog water bath level probe (0-1023; purely visual when ANALOG_WATER_VISUAL_ONLY == 1)
 #define LEAK_SENSOR_PIN   A8    // Analog pump leak detection probe (Wet fault when >= leakThreshold)
 
 // ==========================================
@@ -33,14 +33,15 @@ int waterDryThreshold = 445;  // Trip low-water Pump 2 throttle at or below this
 int inPumpStopAdc     = 535;  // Trip high-water cutoff (Pump 1 OFF) at or above this ADC
 #define ENABLE_LEAK_SENSOR     0      // 0 = disabled (no A8 leak probe installed); 1 = enable A8 leak probe
 int leakThreshold     = 200;  // Pump leak wet-detection ADC threshold
-#define ENABLE_FLOAT_SENSORS   1      // 1 = enable D50/D51 magnetic float switches alongside A9; 0 = A9 analog only
+#define ENABLE_FLOAT_SENSORS     1    // 1 = enable D50/D51 magnetic float switches; 0 = disabled
+#define ANALOG_WATER_VISUAL_ONLY 1    // 1 = A9 (0-1023) is visual telemetry only (D50/D51 solely drive cutoffs); 0 = 3-sensor OR-cutoff
 // Verified D50/D51 float truth table (INPUT_PULLUP, 2-wire switches to GND):
 //   D50 HIGH, D51 LOW  = NORMAL
 //   D50 HIGH, D51 HIGH = FULL    (High limit tripped: stop Pump 1 IN)
 //   D50 LOW,  D51 LOW  = EMPTY   (Low limit tripped: stop Heater & Pump 2 OUT)
 //   D50 LOW,  D51 HIGH = ANOMALY (Both limits tripped: stop Heater, Pump 1 IN, & Pump 2 OUT)
 #define FLOAT_HIGH_TRIP_STATE  HIGH   // D51 (short) reads HIGH when full (fail-safe: open/unplugged = FULL)
-#define FLOAT_LOW_TRIP_STATE   LOW    // D50 (long)  reads LOW when empty (paired with A9 dry-run guard)
+#define FLOAT_LOW_TRIP_STATE   LOW    // D50 (long)  reads LOW when empty
 #define FLOAT_DEBOUNCE_MS      50UL   // Contact debounce window for magnetic reed switches (ms)
 #define WATER_SAMPLE_MS        25UL   // Time-spread ADC sampling cadence (25ms = 40 Hz, cancels 50/60 Hz)
 #define WATER_RING_SIZE        8      // Rolling ring buffer of 8 samples (200ms true time window, middle 4 averaged)
@@ -542,12 +543,21 @@ void setup() {
   }
   waterRingIdx = 0;
   waterRaw = initWater;
+#if ANALOG_WATER_VISUAL_ONLY
+  waterDepleted = false;
+  waterFaultCounter = 0;
+  waterCriticalLow = false;
+  waterCritCounter = 0;
+  inletWaterFull = false;
+  inletFullCounter = 0;
+#else
   waterDepleted = (waterRaw <= waterDryThreshold);
   waterFaultCounter = waterDepleted ? WATER_RECOVER_LIMIT : 0;
   waterCriticalLow = (waterRaw <= outPumpStopAdc);
   waterCritCounter = waterCriticalLow ? WATER_RECOVER_LIMIT : 0;
   inletWaterFull = (waterRaw >= inPumpStopAdc);
   inletFullCounter = inletWaterFull ? WATER_RECOVER_LIMIT : 0;
+#endif
 
 #if ENABLE_FLOAT_SENSORS
   delay(10); // Let D50/D51 internal pull-ups settle before boot read
@@ -626,8 +636,17 @@ void loop() {
     lastWaterSample = now;
   }
 
-  // 5b. Time-Gated Debounced Water Level (A9) & Pump Leak (A8) Verification (100ms = 10 Hz)
+  // 5b. Time-Gated Debounced Water Level (A9, when active) & Pump Leak (A8) Verification (100ms = 10 Hz)
   if (now - lastWaterCheck >= WATER_CHECK_MS) {
+#if ANALOG_WATER_VISUAL_ONLY
+    // A9 is purely visual telemetry: keep analog safety flags cleared so only D50/D51 drive cutoffs.
+    waterCriticalLow = false;
+    waterCritCounter = 0;
+    waterDepleted = false;
+    waterFaultCounter = 0;
+    inletWaterFull = false;
+    inletFullCounter = 0;
+#else
     // Bath Water Level Probe (A9: asymmetric fast-trip / leaky-bucket recovery, trip-only)
     updateLowTripFlag(waterCriticalLow, waterCritCounter, waterRaw, outPumpStopAdc);
     updateLowTripFlag(waterDepleted, waterFaultCounter, waterRaw, waterDryThreshold);
@@ -635,7 +654,7 @@ void loop() {
 
     // Opposite-extreme mutual exclusion: prevent simultaneous IN/OUT pump lockouts
     // when rapid level swings cross from high-stop to dry/critical-low (or vice versa)
-    // faster than the 5-second recovery window (WATER_RECOVER_LIMIT).
+    // faster than the recovery window (WATER_RECOVER_LIMIT).
     if ((waterCriticalLow || waterDepleted) && inPumpStopAdc > waterDryThreshold) {
       inletWaterFull = false;
       inletFullCounter = 0;
@@ -650,6 +669,7 @@ void loop() {
         waterFaultCounter = 0;
       }
     }
+#endif
 
     // Pump Leak Detection Sensor (A8: wet fault when ADC >= leakThreshold, disabled when ENABLE_LEAK_SENSOR == 0)
 #if ENABLE_LEAK_SENSOR
@@ -693,13 +713,18 @@ void loop() {
   if (currentMode == MODE_OFF || pumpLeakDetected) {
     forceAllOff();
   } else {
-    // 3-sensor dual-guard arbitration (A9 analog probe + D51 High float + D50 Low float):
-    // - High/overflow stop (Pump 1 IN):  A9 >= inPumpStopAdc OR D51 == HIGH (FULL / ANOMALY)
-    // - Critical dry stop (Heater & P2): A9 <= outPumpStopAdc OR D50 == LOW (EMPTY / ANOMALY)
-    // - Low-water throttle (Pump 2 PWM): A9 <= waterDryThreshold (445)
+    // Water-level interlock arbitration:
+    // - When ANALOG_WATER_VISUAL_ONLY == 1: D50 (Low) & D51 (High) solely drive cutoffs; A9 is visual only.
+    // - When ANALOG_WATER_VISUAL_ONLY == 0: 3-sensor OR-cutoff combines A9 thresholds with D50/D51.
+#if ANALOG_WATER_VISUAL_ONLY
+    bool effectiveWaterCrit = floatLowTripped;
+    bool effectiveWaterLow  = floatLowTripped;
+    bool effectiveWaterFull = floatHighTripped;
+#else
     bool effectiveWaterCrit = waterCriticalLow || floatLowTripped;
     bool effectiveWaterLow  = waterDepleted || effectiveWaterCrit;
     bool effectiveWaterFull = inletWaterFull || floatHighTripped;
+#endif
 
     bool inletLevelOk = !effectiveWaterFull;
     bool outletLevelOk = !effectiveWaterCrit;
@@ -915,9 +940,15 @@ void sendTelemetryStatus(unsigned long now) {
 
   doc["target_temp"] = serialized(String(targetBottleTemp, 1));
   doc["hysteresis"] = serialized(String(bottleHysteresis, 1));
+#if ANALOG_WATER_VISUAL_ONLY
+  bool effectiveWaterCrit = floatLowTripped;
+  bool effectiveWaterLow  = floatLowTripped;
+  bool effectiveWaterFull = floatHighTripped;
+#else
   bool effectiveWaterCrit = waterCriticalLow || floatLowTripped;
   bool effectiveWaterLow  = waterDepleted || effectiveWaterCrit;
   bool effectiveWaterFull = inletWaterFull || floatHighTripped;
+#endif
 
   doc["water_low"] = effectiveWaterLow ? 1 : 0;
   doc["water_crit"] = effectiveWaterCrit ? 1 : 0;
@@ -926,6 +957,7 @@ void sendTelemetryStatus(unsigned long now) {
   doc["water_thr"] = waterDryThreshold;
   doc["out_stop_thr"] = outPumpStopAdc;
   doc["in_stop_thr"] = inPumpStopAdc;
+  doc["analog_visual_only"] = ANALOG_WATER_VISUAL_ONLY;
   doc["float_enabled"] = ENABLE_FLOAT_SENSORS;
   doc["float_high"] = floatHighTripped ? 1 : 0;
   doc["float_low"] = floatLowTripped ? 1 : 0;

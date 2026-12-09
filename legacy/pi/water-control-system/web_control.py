@@ -160,6 +160,7 @@ current_data = {
     'water_thr': 445,
     'out_stop_thr': 385,
     'in_stop_thr': 535,
+    'analog_visual_only': True,
     'float_enabled': False,
     'float_high': False,
     'float_low': False,
@@ -857,6 +858,7 @@ def serial_worker():
                             current_data['out_stop_thr'] = int(payload.get('out_stop_thr', OUT_PUMP_STOP_ADC))
                         if 'in_stop_thr' in payload:
                             current_data['in_stop_thr'] = int(payload.get('in_stop_thr', IN_PUMP_STOP_ADC))
+                        current_data['analog_visual_only'] = bool(payload.get('analog_visual_only', 0))
                         float_enabled = bool(payload.get('float_enabled', 0))
                         current_data['float_enabled'] = float_enabled
                         if float_enabled:
@@ -1220,11 +1222,13 @@ def control_api():
         water_adc = -1
     out_stop_thr = int(current_data.get('out_stop_thr', OUT_PUMP_STOP_ADC))
     in_stop_thr = int(current_data.get('in_stop_thr', IN_PUMP_STOP_ADC))
-    # Heater shares the OUT pump's critical-dry cutoff (A9 <= out_stop_thr OR D50 float low/anomaly).
+    # Heater shares the OUT pump's critical-dry cutoff.
+    # When analog_visual_only is True, A9 is telemetry-only and does not gate the heater.
     float_dry = bool(current_data.get('float_enabled')) and (
         bool(current_data.get('float_low')) or bool(current_data.get('float_anomaly'))
     )
-    heater_water_low = bool(current_data.get('water_crit')) or float_dry or (0 <= water_adc <= out_stop_thr)
+    analog_dry = (not bool(current_data.get('analog_visual_only'))) and (0 <= water_adc <= out_stop_thr)
+    heater_water_low = bool(current_data.get('water_crit')) or float_dry or analog_dry
     leak_trip = bool(current_data.get('leak_enabled') and current_data.get('pump_leak'))
     heater_safety_trip = bool(heater_water_low or leak_trip)
 

@@ -7,8 +7,8 @@
 - Non-blocking water-bath temperature acquisition via a DS18B20 sensor (`D2`).
 - Polling the 4-bottle sensor slave (`#1:PING*` over `Serial1` at 9600 baud), draining `Serial1` frequently via `pollSlaveSerial(now)` to prevent 64-byte AVR UART RX ring-buffer overflows, and validating each returned JSON packet and bottle schema (`id` in `1..4`, no duplicates, required `temp`, `ph`, `methane`, `co2`, `press` fields) via `isValidBottleObject()` before forwarding to the Raspberry Pi or updating average bottle temperature.
 - Hardware watchdog protection (`wdt_enable(WDTO_4S)` in `setup()`, `wdt_reset()` every `loop()` iteration) and non-blocking USB serial command reception (`usbRxBuffer` + `handleUsbCommand()`).
-- Continuous time-spread analog water-level sensing on `A9` (`25 ms` / 40 Hz cadence into an 8-sample / `200 ms` rolling ring buffer, middle 4 samples averaged) driving a 4-zone safety state machine evaluated at `100 ms` (10 Hz) with trip-only thresholds and asymmetric fast-trip (`0.5 s`) / leaky-bucket recovery (`1.5 s`) timers. Optional pump leak detection sensing on `A8` (wet fault at or above `leakThreshold`, boot default `200`) is guarded by `#define ENABLE_LEAK_SENSOR 0`. Thresholds are RAM-only variables set by the Pi via `THRESH:...` (§4.1, §9); the master forgets them on reboot.
-- 3-sensor dual-guard pump and heater interlocks combining `A9` (analog resistive probe) with two 2-wire magnetic float switches on `D51` (short, High limit) and `D50` (long, Low limit, guarded by `#define ENABLE_FLOAT_SENSORS 1`): Pump 1 (`D3`, IN) stops on high water (`inletWaterFull || floatHighTripped`), Pump 2 (`D7`, OUT) throttles on low water (`waterDepleted`, `<= 445`) and stops alongside the heater on critical dry (`waterCriticalLow || floatLowTripped`), and a float anomaly (`D50 LOW && D51 HIGH`) stops Heater, Pump 1, and Pump 2. Boot analog defaults `535`, `445`, `385`. See sections 4 and 5. Pump `FORCE ON` (§5) is debug-only and ignores these interlocks.
+- Continuous time-spread analog water-level sampling on `A9` (`25 ms` / 40 Hz cadence into an 8-sample / `200 ms` rolling ring buffer, middle 4 samples averaged, `0`–`1023`). With `#define ANALOG_WATER_VISUAL_ONLY 1` (current default), `A9` is **purely visual telemetry** and does not trigger any pump or heater cutoffs or throttling; setting `ANALOG_WATER_VISUAL_ONLY 0` re-enables the 4-zone `100 ms` debounced analog thresholds (`535` / `445` / `385`, RAM-only via `THRESH:...`). Optional pump leak detection sensing on `A8` (wet fault at or above `leakThreshold`, boot default `200`) is guarded by `#define ENABLE_LEAK_SENSOR 0`.
+- Dual magnetic float switch interlocks on `D51` (short, High limit) and `D50` (long, Low limit, guarded by `#define ENABLE_FLOAT_SENSORS 1`): Pump 1 (`D3`, IN) stops on high water (`D51 == HIGH`), Heater (`D5`) and Pump 2 (`D7`, OUT) stop on low water (`D50 == LOW`), and a float anomaly (`D50 LOW && D51 HIGH`) stops Heater, Pump 1, and Pump 2. See sections 4 and 5. Pump `FORCE ON` (§5) is debug-only and ignores these interlocks.
 - Hysteresis control of the 300 W heater SSR (`D5`), with per-actuator manual overrides (`AUTO`, `FORCE ON`, `OFF`).
 - Unified non-blocking 3-second MOSFET PWM ramping (`slewMosfet`) across all 3 MOSFET channels (`Pin D3` Pump 1, `Pin D7` Pump 2, and `Pin D4` Stirrer), with individually adjustable target PWM ceilings (`0`–`255`) for water debit (flow rate) testing.
 - Bidirectional USB serial (`Serial` at 115200 baud) command and status telemetry with the Raspberry Pi Flask backend ([`web_control.py`](../legacy/pi/water-control-system/web_control.py)).
@@ -24,8 +24,8 @@
 | `SYSTEM_SWITCH_PIN` | `D6` | `PH3` | `INPUT_PULLUP` | Physical `AUTO` / `OFF` switch (`LOW` forces `MODE_OFF`) |
 | `PUMP2_PIN` | `D7` | `PH4` (`OC4B`) | 16-bit PWM Output | Pump 2 MOSFET gate driver, pumps **out of** the reservoir (Active-HIGH PWM, `0`–`255`, Timer 4 `OC4B`) |
 | `FLOAT_HIGH_PIN` | `D51` | `PB2` (`MOSI`) | `INPUT_PULLUP` | Short magnetic float switch (High limit, wired to `GND`; `HIGH` = `FULL`, fail-safe on open/unplugged) |
-| `FLOAT_LOW_PIN` | `D50` | `PB3` (`MISO`) | `INPUT_PULLUP` | Long magnetic float switch (Low limit, wired to `GND`; `LOW` = `EMPTY`, paired with `A9` dry guard) |
-| `WATER_SENSOR_PIN` | `A9` | `PK1` (`ADC9`) | Analog Input | Water bath level probe. ADC rises as the probe submerges: critical dry at or below `outPumpStopAdc` (default `385`), low at or below `waterDryThreshold` (default `445`), full at or above `inPumpStopAdc` (default `535`) |
+| `FLOAT_LOW_PIN` | `D50` | `PB3` (`MISO`) | `INPUT_PULLUP` | Long magnetic float switch (Low limit, wired to `GND`; `LOW` = `EMPTY`) |
+| `WATER_SENSOR_PIN` | `A9` | `PK1` (`ADC9`) | Analog Input | Water bath level probe (`0`–`1023`). Purely visual telemetry when `ANALOG_WATER_VISUAL_ONLY == 1` (default); when `0`, drives `385`/`445`/`535` analog thresholds |
 | `LEAK_SENSOR_PIN` | `A8` | `PK0` (`ADC8`) | Analog Input (Disabled by default) | Optional pump leak detection probe (wet fault at or above `leakThreshold`, default `200`; guarded by `ENABLE_LEAK_SENSOR = 0`) |
 | `Serial` | `D0`/`D1` | `PE0`/`PE1` | UART0 (115200) | USB serial link to Raspberry Pi |
 | `Serial1` | `D19`/`D18` | `PD2`/`PD3` | UART1 (9600) | Direct UART link to Slave Mega (`#1`) |
@@ -95,7 +95,7 @@ Controlled at compile time by `#define ENABLE_FLOAT_SENSORS 1` (set to `0` to fa
 | `LOW` | `HIGH` | `ANOMALY` | `1` | `1` | `1` | Stops Heater (`D5`), Pump 1 (`D3`), and Pump 2 (`D7`) |
 
 - **`D51` (High limit)** is fail-safe: an open or unplugged wire is pulled `HIGH`, tripping `FULL` and stopping Pump 1.
-- **`D50` (Low limit)** trips `EMPTY` on `LOW`; pairing it with `A9` (`waterCriticalLow || floatLowTripped`) ensures dry-run protection still holds if `D50` is disconnected.
+- **`D50` (Low limit)** trips `EMPTY` on `LOW`. Note that with `ANALOG_WATER_VISUAL_ONLY == 1`, `A9` no longer acts as a backup dry-run cutoff if `D50` is physically unplugged (`HIGH`).
 - Because opposite-extreme mutual exclusion (§4.2) acts only on the `A9` analog flags, a float `ANOMALY` (`D50 LOW && D51 HIGH`) is never cleared and keeps Heater, Pump 1, and Pump 2 stopped until resolved.
 
 ### 4.4 Optional Pump Leak Detection Probe (`A8`)
@@ -106,15 +106,21 @@ Controlled at compile time by `#define ENABLE_FLOAT_SENSORS 1` (set to `0` to fa
 
 ## 5. Automatic Pump Interlocks
 
-`loop()` combines the debounced `A9` analog flags with the debounced `D50`/`D51` float flags using OR-cutoff dual-guard arbitration:
+When `ANALOG_WATER_VISUAL_ONLY == 1` (default), `loop()` drives the interlocks solely from the debounced `D50`/`D51` float switches while `A9` remains purely visual telemetry (setting `ANALOG_WATER_VISUAL_ONLY 0` restores 3-sensor OR-cutoff arbitration with `A9`):
 
 ```cpp
+#if ANALOG_WATER_VISUAL_ONLY
+bool effectiveWaterCrit = floatLowTripped;   // D50 == LOW (EMPTY / ANOMALY)
+bool effectiveWaterLow  = floatLowTripped;   // No A9 low-water PWM throttle
+bool effectiveWaterFull = floatHighTripped;  // D51 == HIGH (FULL / ANOMALY)
+#else
 bool effectiveWaterCrit = waterCriticalLow || floatLowTripped;
 bool effectiveWaterLow  = waterDepleted || effectiveWaterCrit;
 bool effectiveWaterFull = inletWaterFull || floatHighTripped;
+#endif
 
-bool inletLevelOk   = !effectiveWaterFull; // A9 >= inPumpStopAdc OR D51 == HIGH
-bool outletLevelOk  = !effectiveWaterCrit; // A9 <= outPumpStopAdc OR D50 == LOW
+bool inletLevelOk   = !effectiveWaterFull;
+bool outletLevelOk  = !effectiveWaterCrit;
 bool heaterWaterLow = effectiveWaterCrit;
 ```
 
@@ -200,7 +206,7 @@ Commands are newline-terminated ASCII strings received on `Serial` (115200 baud)
   - `heater_mode`, `pump_mode`, `pump1_mode`, `pump2_mode`, `stir_mode`, `stir_int_min`, `stir_pulse_sec`, `stir_timed_min`, `stir_rem_sec`
   - `pwm_d3`, `pwm_d7`, `pwm_d4` (configured `0`–`255` target PWM ceilings for `D3`, `D7`, `D4`)
   - `out_d3`, `out_d7`, `out_d4` (instantaneous `0`–`255` PWM output values for `D3`, `D7`, `D4`)
-  - `water_low`, `water_crit`, `water_full`, `water_adc`, `water_thr`, `out_stop_thr`, `in_stop_thr` (combined 3-sensor effective flags + live `A9` ADC/thresholds; boot defaults `445`, `385`, `535`)
+  - `water_low`, `water_crit`, `water_full`, `water_adc`, `water_thr`, `out_stop_thr`, `in_stop_thr`, `analog_visual_only` (effective interlock flags driven solely by `D50`/`D51` when `analog_visual_only == 1`, plus live visual-only `A9` `0`–`1023` ADC)
   - `float_enabled`, `float_high`, `float_low`, `float_anomaly`, `float_state` (`"NORMAL"`, `"FULL"`, `"EMPTY"`, or `"ANOMALY"` from `D50`/`D51`)
   - `leak_enabled`, `pump_leak`, `leak_adc`, `leak_thr` (optional pump leak sensor on `A8`; `leak_enabled = 0`, `pump_leak = 0`, `leak_adc = -1` when disabled)
 - `MODE_AUTO` / `MODE_OFF`: Switches master system mode. `MODE_AUTO` does not change any override, so the pumps and heater stay in `FORCE OFF` until the matching `*_AUTO` command arrives. `MODE_OFF` calls `forceAllOff()`.
@@ -220,4 +226,4 @@ Commands are newline-terminated ASCII strings received on `Serial` (115200 baud)
 - **`pump_mode` mirrors Pump 1 only.** Use `pump1_mode` and `pump2_mode`; `pump_mode` duplicates `pump1_mode`.
 
 ---
-Updated at 2026-12-09-14:52.
+Updated at 2026-12-09-14:58.

@@ -31,13 +31,14 @@ current_data = {
     'stir_rem_sec': 0,
     'target_temp': 39.0,
     'hysteresis': 0.3,
-    'water_low': False,       # master's debounced waterDepleted flag: Pump 2 throttled to 100 PWM
-    'water_crit': False,      # master's debounced waterCriticalLow flag: Heater & Pump 2 cutoff
-    'water_full': False,      # master's debounced inletWaterFull flag: Pump 1 cutoff
-    'water_adc': -1,          # 200ms rolling trimmed-mean bath water sensor ADC on A9 (0..1023, rises when submerged)
-    'water_thr': 445,         # WATER_DRY_THRESHOLD reported by master
-    'out_stop_thr': 385,      # OUT_PUMP_STOP_ADC reported by master
-    'in_stop_thr': 535,       # IN_PUMP_STOP_ADC reported by master
+    'water_low': False,       # master's effective low-water flag (D50 float low when analog_visual_only is True)
+    'water_crit': False,      # master's effective critical-dry flag: Heater & Pump 2 cutoff (D50 float low when analog_visual_only is True)
+    'water_full': False,      # master's effective high-water flag: Pump 1 cutoff (D51 float high when analog_visual_only is True)
+    'water_adc': -1,          # 200ms rolling trimmed-mean bath water sensor ADC on A9 (0..1023, purely visual when analog_visual_only is True)
+    'water_thr': 445,         # WATER_DRY_THRESHOLD reported by master (unused for interlocks when analog_visual_only is True)
+    'out_stop_thr': 385,      # OUT_PUMP_STOP_ADC reported by master (unused for interlocks when analog_visual_only is True)
+    'in_stop_thr': 535,       # IN_PUMP_STOP_ADC reported by master (unused for interlocks when analog_visual_only is True)
+    'analog_visual_only': True, # True when ANALOG_WATER_VISUAL_ONLY == 1 on the master (A9 telemetry only)
     'float_enabled': False,   # True when ENABLE_FLOAT_SENSORS == 1 on the master
     'float_high': False,      # D51 short float switch tripped (HIGH = FULL)
     'float_low': False,       # D50 long float switch tripped (LOW = EMPTY)
@@ -172,7 +173,7 @@ traffic stays available without opening `/dev/ttyUSB0` a second time.
 
 Actuator modes are cached optimistically when a command is accepted, until the next `STATUS` reply overwrites them (polled every 0.5 s). The optimistic write reflects what the firmware will actually do:
 
-- Heater: `ON` caches `heater = True` only while `water_crit` is false (`water_adc > out_stop_thr`, `385`), `float_low` / `float_anomaly` are false, and no leak trip is active.
+- Heater: `ON` caches `heater = True` only while `water_crit` is false, `float_low` / `float_anomaly` are false, no leak trip is active, and (only when `analog_visual_only` is false) `water_adc > out_stop_thr`.
 - Pump 1: `ON` caches `pump1 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_full`; the master still honours `MODE_OFF`/leak).
 - Pump 2: `ON` caches `pump2 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_crit`; the master still honours `MODE_OFF`/leak).
 
@@ -187,4 +188,4 @@ Internal Supabase telemetry uploader; no fields are exposed in `/status` or the 
 - **Batch upload:** Flushes up to `push_flush_budget(sample_interval_s)` rounds (`2..16`) per pass via `POST /rest/v1/rpc/push_readings` (max 24 rows sharing a `sample_unix`). On `logging_active` `True -> False`, new queueing stops immediately while already-queued rows continue flushing on wake/pass with capped exponential backoff (`5..300 s`, honouring `Retry-After`).
 
 ---
-Updated at 2026-12-09-14:52.
+Updated at 2026-12-09-14:58.

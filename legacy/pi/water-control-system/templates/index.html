@@ -446,6 +446,9 @@
             .status-container.expanded .water-adc-drawer {
                 display: grid;
             }
+            .water-adc-drawer.visual-only {
+                grid-template-columns: repeat(2, 1fr);
+            }
             .indicator {
                 font-size: 16px;
                 font-weight: 500;
@@ -1179,14 +1182,14 @@
 
                     <div id="waterStatusCard" class="status-container clickable" onclick="toggleWaterDetails()">
                         <div class="indicator">
-                            <span class="water-label-wrap">WATER LEVEL (A9 · D50/D51) <svg class="chevron-icon" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" /></svg></span>
+                            <span class="water-label-wrap"><span id="waterLabelText">WATER LEVEL (D50/D51)</span> <svg class="chevron-icon" viewBox="0 0 24 24"><path d="M7.41 8.59L12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z" /></svg></span>
                             <span id="water">--</span>
                         </div>
-                        <div class="water-adc-drawer">
-                            <div class="mini-bottle-pill"><span class="mini-bottle-name">BATH A9 ADC</span><span class="mini-bottle-val" id="waterAdcVal">--</span></div>
-                            <div class="mini-bottle-pill"><span class="mini-bottle-name">BATH VOLT</span><span class="mini-bottle-val" id="waterVoltVal">-- V</span></div>
-                            <div class="mini-bottle-pill"><span class="mini-bottle-name">BATH THR</span><span class="mini-bottle-val" id="waterThrVal">≤ 445</span></div>
-                            <div class="mini-bottle-pill"><span class="mini-bottle-name">OUT PUMP STOP</span><span class="mini-bottle-val" id="outPumpStopVal">≤ 385</span></div>
+                        <div class="water-adc-drawer visual-only" id="waterAdcDrawer">
+                            <div class="mini-bottle-pill"><span class="mini-bottle-name" id="waterAdcLabel">A9 ADC (VISUAL)</span><span class="mini-bottle-val" id="waterAdcVal">--</span></div>
+                            <div class="mini-bottle-pill"><span class="mini-bottle-name" id="waterVoltLabel">A9 VOLT (VISUAL)</span><span class="mini-bottle-val" id="waterVoltVal">-- V</span></div>
+                            <div class="mini-bottle-pill" id="waterThrPill" style="display: none;"><span class="mini-bottle-name">BATH THR</span><span class="mini-bottle-val" id="waterThrVal">≤ 445</span></div>
+                            <div class="mini-bottle-pill" id="outPumpStopPill" style="display: none;"><span class="mini-bottle-name">OUT PUMP STOP</span><span class="mini-bottle-val" id="outPumpStopVal">≤ 385</span></div>
                             <div class="mini-bottle-pill"><span class="mini-bottle-name">FLOAT HIGH D51</span><span class="mini-bottle-val" id="floatHighVal">--</span></div>
                             <div class="mini-bottle-pill"><span class="mini-bottle-name">FLOAT LOW D50</span><span class="mini-bottle-val" id="floatLowVal">--</span></div>
                             <div class="mini-bottle-pill" id="leakAdcPill" style="display: none;"><span class="mini-bottle-name">LEAK A8 ADC</span><span class="mini-bottle-val" id="leakAdcVal">--</span></div>
@@ -1535,6 +1538,8 @@
             const DOM = {};
             [
                 "clockTime", "clockDate", "mainViewport", "temp", "water", "waterStatusCard",
+                "waterLabelText", "waterAdcDrawer", "waterAdcLabel", "waterVoltLabel",
+                "waterThrPill", "outPumpStopPill",
                 "waterAdcVal", "waterVoltVal", "waterThrVal", "outPumpStopVal",
                 "floatHighVal", "floatLowVal",
                 "leakAdcPill", "leakVoltPill", "leakThrPill", "pumpLeakRow",
@@ -2061,13 +2066,21 @@
                 const outStopThr = Number.isFinite(Number(data.out_stop_thr)) && Number(data.out_stop_thr) > 0 ? Number(data.out_stop_thr) : DEFAULT_OUT_PUMP_STOP_ADC;
                 const inStopThr = Number.isFinite(Number(data.in_stop_thr)) && Number(data.in_stop_thr) > 0 ? Number(data.in_stop_thr) : DEFAULT_IN_PUMP_STOP_ADC;
                 const waterAdcValid = Number.isFinite(wAdc) && wAdc >= 0;
+                const analogVisualOnly = Boolean(data.analog_visual_only);
                 const floatEnabled = Boolean(data.float_enabled);
                 const floatHigh = floatEnabled && Boolean(data.float_high);
                 const floatLow = floatEnabled && Boolean(data.float_low);
                 const floatAnomaly = floatEnabled && Boolean(data.float_anomaly);
-                const criticalLow = (data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr)) || floatLow;
-                const fullLevel = (data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr)) || floatHigh;
-                const low = criticalLow || Boolean(data.water_low);
+                const criticalLow = analogVisualOnly
+                    ? floatLow
+                    : ((data.water_crit !== undefined ? Boolean(data.water_crit) : (waterAdcValid && wAdc <= outStopThr)) || floatLow);
+                const fullLevel = analogVisualOnly
+                    ? floatHigh
+                    : ((data.water_full !== undefined ? Boolean(data.water_full) : (waterAdcValid && wAdc >= inStopThr)) || floatHigh);
+                const low = analogVisualOnly ? criticalLow : (criticalLow || Boolean(data.water_low));
+                setText(DOM.waterLabelText, analogVisualOnly ? "WATER LEVEL (D50/D51)" : "WATER LEVEL (A9 · D50/D51)");
+                setText(DOM.waterAdcLabel, analogVisualOnly ? "A9 ADC (VISUAL)" : "BATH A9 ADC");
+                setText(DOM.waterVoltLabel, analogVisualOnly ? "A9 VOLT (VISUAL)" : "BATH VOLT");
                 setText(DOM.water, floatAnomaly ? "SENSOR ANOMALY" : criticalLow ? "CRITICAL LOW" : low ? "LOW" : fullLevel ? "FULL" : "NORMAL");
                 setClass(DOM.water, (floatAnomaly || low) ? "warning" : "on");
                 if (Number.isFinite(wAdc) && wAdc >= 0) {
@@ -2077,6 +2090,9 @@
                     setText(DOM.waterAdcVal, "--");
                     setText(DOM.waterVoltVal, "-- V");
                 }
+                const thrDisplay = analogVisualOnly ? "none" : "";
+                if (DOM.waterThrPill && DOM.waterThrPill.style.display !== thrDisplay) DOM.waterThrPill.style.display = thrDisplay;
+                if (DOM.outPumpStopPill && DOM.outPumpStopPill.style.display !== thrDisplay) DOM.outPumpStopPill.style.display = thrDisplay;
                 setText(DOM.waterThrVal, `≤ ${Math.round(wThr)}`);
                 setText(DOM.outPumpStopVal, `≤ ${Math.round(outStopThr)}`);
                 if (floatEnabled && data.float_state && data.float_state !== "--") {
@@ -2088,6 +2104,9 @@
                 }
 
                 const leakEnabled = Boolean(data.leak_enabled);
+                if (DOM.waterAdcDrawer) {
+                    DOM.waterAdcDrawer.classList.toggle("visual-only", analogVisualOnly && !leakEnabled);
+                }
                 const leakDisplay = leakEnabled ? "" : "none";
                 if (DOM.pumpLeakRow && DOM.pumpLeakRow.style.display !== leakDisplay) DOM.pumpLeakRow.style.display = leakDisplay;
                 if (DOM.leakAdcPill && DOM.leakAdcPill.style.display !== leakDisplay) DOM.leakAdcPill.style.display = leakDisplay;
@@ -2111,8 +2130,8 @@
                 setText(DOM.pumpLeak, leakFault ? "LEAK FAULT" : "DRY (OK)");
                 setClass(DOM.pumpLeak, leakFault ? "warning" : "on");
 
-                // The heater and Pump 2 share the critical-dry cutoff (A9 water_crit OR D50 float low/anomaly).
-                // Pump 1 stops at the high-water cutoff (A9 water_full OR D51 float full/anomaly).
+                // When analog_visual_only is true, D50 (Low) & D51 (High) solely drive the cutoffs (A9 is visual only).
+                // Otherwise A9 is OR'd with D50/D51 as a 3-sensor dual guard.
                 const heaterWaterLow = criticalLow || floatAnomaly;
                 const heatStop = heaterWaterLow || leakFault;
                 const heatStopLabel = leakFault ? "STOPPED (LEAK)" : floatAnomaly ? "STOPPED (ANOMALY)" : "STOPPED (LOW WATER)";
