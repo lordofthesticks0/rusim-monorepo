@@ -354,9 +354,9 @@
     "semantic_hash": ""
   },
   "legacy/pi/water-control-system/web_control.py": {
-    "mtime": 1796713094.1746418,
-    "seen": 1796713494.348691,
-    "ast_hash": "23d6400cc6733ab1981eed60ecef6c59",
+    "mtime": 1796794369.433216,
+    "seen": 1796794420.3647015,
+    "ast_hash": "7a442970beb8b962e56b62472e58932d",
     "semantic_hash": ""
   },
   "scripts-hardware/flash-factory.ts": {
@@ -1635,6 +1635,18 @@
     "mtime": 1795754777.9941888,
     "seen": 1796713494.348629,
     "ast_hash": "733fe9da4b98675a5a6ae8459559a0dd",
+    "semantic_hash": ""
+  },
+  "legacy/pi/tests/test_db_sync.py": {
+    "mtime": 1796794392.2022233,
+    "seen": 1796794420.364679,
+    "ast_hash": "89ca6c8413baebc3a7af1dd815dccc8a",
+    "semantic_hash": ""
+  },
+  "legacy/pi/water-control-system/db_sync.py": {
+    "mtime": 1796794403.693227,
+    "seen": 1796794420.3646815,
+    "ast_hash": "e5e0465fb5b72ada13b6f3d79fffce2c",
     "semantic_hash": ""
   }
 }

@@ -105,7 +105,7 @@ documented. Test sketches in `firmware/tests/` are not subsystems.
 
 | Path | Role |
 |---|---|
-| [`legacy/pi/water-control-system/`](../legacy/pi/water-control-system) | Mirror of the live Pi project: `web_control.py`, `templates/index.html`, `water_control_arduino/`, `logs/`. Edit here, then copy to the Pi. [pi-water-control-system-mirror.md](pi-water-control-system-mirror.md). The kiosk text is scaled by 20 %; see [pi-kiosk-font-scale.md](pi-kiosk-font-scale.md). Manual deploy plus automatic master-firmware flash: [`sync_pi.sh`](../sync_pi.sh), also installed at `/home/invitro/sync_pi.sh` on the Pi — [pi-sync-script.md](pi-sync-script.md). Unshipped stylesheet experiment for the kiosk page (the file was deleted; it is kept for reference): [pi-kiosk-ui-css-redesign.md](pi-kiosk-ui-css-redesign.md). |
+| [`legacy/pi/water-control-system/`](../legacy/pi/water-control-system) | Mirror of the live Pi project: `web_control.py`, `db_sync.py`, `templates/index.html`, `water_control_arduino/`, `logs/`. Edit here, then copy to the Pi. [pi-water-control-system-mirror.md](pi-water-control-system-mirror.md). The kiosk text is scaled by 20 %; see [pi-kiosk-font-scale.md](pi-kiosk-font-scale.md). Manual deploy plus automatic master-firmware flash: [`sync_pi.sh`](../sync_pi.sh), also installed at `/home/invitro/sync_pi.sh` on the Pi — [pi-sync-script.md](pi-sync-script.md). Unshipped stylesheet experiment for the kiosk page (the file was deleted; it is kept for reference): [pi-kiosk-ui-css-redesign.md](pi-kiosk-ui-css-redesign.md). |
 | [`legacy/pi/captive-portal-login.sh`](../legacy/pi/captive-portal-login.sh) | Bash reimplementation of the master firmware's captive-portal login sequence. [captive-portal-login-script.md](captive-portal-login-script.md). |
 | [`legacy/pi/install-leaf.sh`](../legacy/pi/install-leaf.sh) | Installs the `leaf` terminal reader on the Pi. [raspi-docs/14-leaf-reader.md](raspi-docs/14-leaf-reader.md). |
 | [`legacy/slave/new-slave.cpp`](../legacy/slave/new-slave.cpp) | ATmega2560 Mega Mini sensor slave: 4 bottles of pH, CH4, temperature, CO2 and pressure, published as JSON over RS485 and USB. [legacy-slave.md](legacy-slave.md). |
@@ -197,4 +197,4 @@ These describe boards rather than this project's code.
   and is indexed in section 3c.
 
 ---
-Updated at 2026-11-30-13:52.
+Updated at 2026-12-09-12:34.

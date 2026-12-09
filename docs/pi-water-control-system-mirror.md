@@ -35,6 +35,7 @@ On 2026-11-02 the Home card maps the master's water thresholds to three states: 
 ```
 legacy/pi/water-control-system/
 ├── .gitignore
+├── db_sync.py                      # Internal Supabase config pull & telemetry upload
 ├── web_control.py                  # Flask backend (no SocketIO)
 ├── templates/
 │   ├── index.html                  # kiosk dashboard, live developer version
@@ -112,7 +113,7 @@ inspector and hotspot download, but still uses the original iOS-style CSS.
 - [raspi-docs/03-project-overview.md](raspi-docs/03-project-overview.md) — what
   the application does.
 - [raspi-docs/04-backend-web-control.md](raspi-docs/04-backend-web-control.md) —
-  `web_control.py` routes and workers.
+  `web_control.py` routes and workers (including `db_sync.py`).
 - [raspi-docs/05-frontend-ui.md](raspi-docs/05-frontend-ui.md) — kiosk UI.
 - [raspi-docs/06-master-firmware.md](raspi-docs/06-master-firmware.md) — the
   Arduino sketch.
@@ -122,4 +123,4 @@ inspector and hotspot download, but still uses the original iOS-style CSS.
   deploy/reload procedure.
 
 ---
-Updated at 2026-11-21-12:56.
+Updated at 2026-12-09-12:34.

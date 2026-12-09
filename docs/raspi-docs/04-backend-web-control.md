@@ -119,7 +119,7 @@ traffic stays available without opening `/dev/ttyUSB0` a second time.
 
 - Every `STATUS_POLL_INTERVAL_SECONDS = 0.5` s (2 Hz), while connected, writes `b"STATUS\n"` under `serial_write_lock`
   and increments `outgoing`.
-- While `logging_active`, calls `log_data_to_csv()` on its own `CSV_LOG_INTERVAL_SECONDS = 1.0` s monotonic cadence so CSV files remain 1 row/s.
+- While `logging_active`, calls `log_data_to_csv()` on its own `CSV_LOG_INTERVAL_SECONDS = 1.0` s monotonic cadence so CSV files remain 1 row/s, and calls `db_sync.maybe_enqueue(...)` with the current `bottles` snapshot and `slave_fresh` state.
 
 ### `telemetry_worker` (daemon thread)
 
@@ -176,5 +176,15 @@ Actuator modes are cached optimistically when a command is accepted, until the n
 - Pump 1: `ON` caches `pump1 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_full`; the master still honours `MODE_OFF`/leak).
 - Pump 2: `ON` caches `pump2 = True` while no leak trip is active and its PWM ceiling is nonzero (debug `FORCE ON` ignores `water_crit`; the master still honours `MODE_OFF`/leak).
 
+### `db-sync-worker` (`DbSyncManager` in `db_sync.py`, daemon thread)
+
+Internal Supabase telemetry uploader; no fields are exposed in `/status` or the kiosk UI, and local CSV logging is never blocked.
+
+- **Configuration:** Uses `RUSIM_SUPABASE_URL`, `RUSIM_SUPABASE_ANON_KEY`, and `RUSIM_DEVICE_TOKEN` (defaulting to the same `device_id = 0` development credentials as `firmware/network-master/main.cpp`).
+- **Config pull pipeline (`run_pass()`):** Every `30 s` (`5 s` until the first pull succeeds), once `clock_synced or manual_time_set` is true and system UTC is `>= 2025-01-01`, authenticates via `POST /rest/v1/rpc/authenticate` (renewing 5 min before `expires_at` or re-authenticating once on auth rejection) and pulls `devices`, `device_config`, `experiments` (top 16 desc), and `readings` (`experiment_id` desc `limit=1`) over verified TLS.
+- **Experiment numbering:** `POST /toggle_logging` calls `db_sync.set_logging_active(logging_active)`. When `logging_active` transitions `False -> True`, `DbSyncManager` freezes `experiment_id = max(latest, cfgmax, max_pushed_exp_id, max_queued_exp_id) + 1` (minimum `1`, treating empty `readings` as `0`) and uses `experiments.sample_interval_s` if present (clamped to `>= 5 s`), else `30 s`. If the first DB config pull has not succeeded yet, it waits until that pull finishes before assigning `experiment_id` and queueing samples.
+- **Sampling & queue:** `maybe_enqueue()` samples fresh bottle frames (`slave_fresh`) on a fixed monotonic grid, maps 1-based `id` (`1..4`) to 0-based `bottle_id` (`0..3`) filtered by `devices.bottle_count`, converts sentinels (`-1`, `-999`, `-2`, non-finite) to JSON `null`, guards monotonic second-resolution UTC timestamps, and buffers up to `1200` rows in RAM (`deque(maxlen=1200)`).
+- **Batch upload:** Flushes up to `push_flush_budget(sample_interval_s)` rounds (`2..16`) per pass via `POST /rest/v1/rpc/push_readings` (max 24 rows sharing a `sample_unix`). On `logging_active` `True -> False`, new queueing stops immediately while already-queued rows continue flushing on wake/pass with capped exponential backoff (`5..300 s`, honouring `Retry-After`).
+
 ---
-Updated at 2026-12-02-13:10.
+Updated at 2026-12-09-12:34.

@@ -23,6 +23,7 @@ from flask import (
     jsonify, request, send_from_directory
 )
 import serial
+from db_sync import DbSyncManager
 
 try:
     import qrcode
@@ -206,6 +207,7 @@ CLOCK_RETRY_SECONDS = 5.0
 CLOCK_RESYNC_SECONDS = 900.0
 clock_synced = False
 manual_time_set = False
+db_sync = DbSyncManager(is_clock_synced=lambda: clock_synced or manual_time_set)
 
 _prev_cpu_times = None
 
@@ -983,6 +985,12 @@ def polling_worker():
             if (now_mono - last_csv_log_mono) >= CSV_LOG_INTERVAL_SECONDS:
                 log_data_to_csv()
                 last_csv_log_mono = now_mono
+            db_sync.maybe_enqueue(
+                list(current_data.get('bottles', [])),
+                now_mono=now_mono,
+                now_unix=time.time(),
+                slave_fresh=(now_mono - last_slave_rx_time) < SLAVE_STALE_SECONDS,
+            )
 
         time.sleep(STATUS_POLL_INTERVAL_SECONDS)
 
@@ -1092,6 +1100,7 @@ threading.Thread(target=clock_sync_worker, daemon=True).start()
 threading.Thread(target=telemetry_worker, daemon=True).start()
 threading.Thread(target=serial_worker, daemon=True).start()
 threading.Thread(target=polling_worker, daemon=True).start()
+db_sync.start()
 
 
 MOBILE_PORTAL_HTML = """
@@ -1367,8 +1376,16 @@ def reset_packets():
 def toggle_logging():
     global logging_active
     logging_active = not logging_active
+    db_sync.set_logging_active(logging_active)
     if logging_active:
         log_data_to_csv()
+        now_mono = time.monotonic()
+        db_sync.maybe_enqueue(
+            list(current_data.get('bottles', [])),
+            now_mono=now_mono,
+            now_unix=time.time(),
+            slave_fresh=(now_mono - last_slave_rx_time) < SLAVE_STALE_SECONDS,
+        )
     return jsonify({'status': 'success', 'logging': logging_active})
 
 @app.route('/download/info', methods=['POST'])
