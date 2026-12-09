@@ -39,9 +39,9 @@ current_data = {
     'out_stop_thr': 385,      # OUT_PUMP_STOP_ADC reported by master
     'in_stop_thr': 535,       # IN_PUMP_STOP_ADC reported by master
     'float_enabled': False,   # True when ENABLE_FLOAT_SENSORS == 1 on the master
-    'float_high': False,      # D8 short float switch tripped (HIGH = FULL)
-    'float_low': False,       # D9 long float switch tripped (LOW = EMPTY)
-    'float_anomaly': False,   # True when D9 == LOW and D8 == HIGH simultaneously
+    'float_high': False,      # D51 short float switch tripped (HIGH = FULL)
+    'float_low': False,       # D50 long float switch tripped (LOW = EMPTY)
+    'float_anomaly': False,   # True when D50 == LOW and D51 == HIGH simultaneously
     'float_state': '--',      # 'NORMAL' | 'FULL' | 'EMPTY' | 'ANOMALY' | '--'
     'leak_enabled': False,    # True only when ENABLE_LEAK_SENSOR == 1 on the master
     'pump_leak': False,       # pump leak fault flag on A8 (forced False when leak_enabled is False)
@@ -187,4 +187,4 @@ Internal Supabase telemetry uploader; no fields are exposed in `/status` or the 
 - **Batch upload:** Flushes up to `push_flush_budget(sample_interval_s)` rounds (`2..16`) per pass via `POST /rest/v1/rpc/push_readings` (max 24 rows sharing a `sample_unix`). On `logging_active` `True -> False`, new queueing stops immediately while already-queued rows continue flushing on wake/pass with capped exponential backoff (`5..300 s`, honouring `Retry-After`).
 
 ---
-Updated at 2026-12-09-12:34.
+Updated at 2026-12-09-14:52.

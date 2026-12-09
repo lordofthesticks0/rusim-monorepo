@@ -14,8 +14,8 @@
 #define HEATER_PIN        5     // 300W Heater SSR (Active-HIGH trigger, 0V = OFF)
 #define SYSTEM_SWITCH_PIN 6     // Physical AUTO / OFF toggle
 #define PUMP2_PIN         7     // Circulation Pump 2 MOSFET (Active-HIGH, PWM Timer 4 OC4B, Pumps OUT of reservoir)
-#define FLOAT_HIGH_PIN    8     // Short magnetic float switch (High water limit; INPUT_PULLUP, wired to GND)
-#define FLOAT_LOW_PIN     9     // Long magnetic float switch  (Low water limit;  INPUT_PULLUP, wired to GND)
+#define FLOAT_HIGH_PIN    51    // Short magnetic float switch (High water limit; INPUT_PULLUP, wired to GND)
+#define FLOAT_LOW_PIN     50    // Long magnetic float switch  (Low water limit;  INPUT_PULLUP, wired to GND)
 #define WATER_SENSOR_PIN  A9    // Analog water bath level probe (dry at or below waterDryThreshold)
 #define LEAK_SENSOR_PIN   A8    // Analog pump leak detection probe (Wet fault when >= leakThreshold)
 
@@ -33,14 +33,14 @@ int waterDryThreshold = 445;  // Trip low-water Pump 2 throttle at or below this
 int inPumpStopAdc     = 535;  // Trip high-water cutoff (Pump 1 OFF) at or above this ADC
 #define ENABLE_LEAK_SENSOR     0      // 0 = disabled (no A8 leak probe installed); 1 = enable A8 leak probe
 int leakThreshold     = 200;  // Pump leak wet-detection ADC threshold
-#define ENABLE_FLOAT_SENSORS   1      // 1 = enable D8/D9 magnetic float switches alongside A9; 0 = A9 analog only
-// Verified D8/D9 float truth table (INPUT_PULLUP, 2-wire switches to GND):
-//   D9 HIGH, D8 LOW  = NORMAL
-//   D9 HIGH, D8 HIGH = FULL    (High limit tripped: stop Pump 1 IN)
-//   D9 LOW,  D8 LOW  = EMPTY   (Low limit tripped: stop Heater & Pump 2 OUT)
-//   D9 LOW,  D8 HIGH = ANOMALY (Both limits tripped: stop Heater, Pump 1 IN, & Pump 2 OUT)
-#define FLOAT_HIGH_TRIP_STATE  HIGH   // D8 (short) reads HIGH when full (fail-safe: open/unplugged = FULL)
-#define FLOAT_LOW_TRIP_STATE   LOW    // D9 (long)  reads LOW when empty (paired with A9 dry-run guard)
+#define ENABLE_FLOAT_SENSORS   1      // 1 = enable D50/D51 magnetic float switches alongside A9; 0 = A9 analog only
+// Verified D50/D51 float truth table (INPUT_PULLUP, 2-wire switches to GND):
+//   D50 HIGH, D51 LOW  = NORMAL
+//   D50 HIGH, D51 HIGH = FULL    (High limit tripped: stop Pump 1 IN)
+//   D50 LOW,  D51 LOW  = EMPTY   (Low limit tripped: stop Heater & Pump 2 OUT)
+//   D50 LOW,  D51 HIGH = ANOMALY (Both limits tripped: stop Heater, Pump 1 IN, & Pump 2 OUT)
+#define FLOAT_HIGH_TRIP_STATE  HIGH   // D51 (short) reads HIGH when full (fail-safe: open/unplugged = FULL)
+#define FLOAT_LOW_TRIP_STATE   LOW    // D50 (long)  reads LOW when empty (paired with A9 dry-run guard)
 #define FLOAT_DEBOUNCE_MS      50UL   // Contact debounce window for magnetic reed switches (ms)
 #define WATER_SAMPLE_MS        25UL   // Time-spread ADC sampling cadence (25ms = 40 Hz, cancels 50/60 Hz)
 #define WATER_RING_SIZE        8      // Rolling ring buffer of 8 samples (200ms true time window, middle 4 averaged)
@@ -330,13 +330,13 @@ void evaluateFloatState() {
   floatAnomaly     = (floatLowTripped && floatHighTripped);
 
   if (floatAnomaly) {
-    floatState = FLOAT_STATE_ANOMALY;       // D9 LOW,  D8 HIGH
+    floatState = FLOAT_STATE_ANOMALY;       // D50 LOW,  D51 HIGH
   } else if (floatHighTripped) {
-    floatState = FLOAT_STATE_FULL;          // D9 HIGH, D8 HIGH
+    floatState = FLOAT_STATE_FULL;          // D50 HIGH, D51 HIGH
   } else if (floatLowTripped) {
-    floatState = FLOAT_STATE_EMPTY;         // D9 LOW,  D8 LOW
+    floatState = FLOAT_STATE_EMPTY;         // D50 LOW,  D51 LOW
   } else {
-    floatState = FLOAT_STATE_NORMAL;        // D9 HIGH, D8 LOW
+    floatState = FLOAT_STATE_NORMAL;        // D50 HIGH, D51 LOW
   }
 #else
   floatHighTripped = false;
@@ -550,7 +550,7 @@ void setup() {
   inletFullCounter = inletWaterFull ? WATER_RECOVER_LIMIT : 0;
 
 #if ENABLE_FLOAT_SENSORS
-  delay(10); // Let D8/D9 internal pull-ups settle before boot read
+  delay(10); // Let D50/D51 internal pull-ups settle before boot read
   unsigned long floatBootNow = millis();
   floatHighRaw = digitalRead(FLOAT_HIGH_PIN);
   floatHighStable = floatHighRaw;
@@ -613,7 +613,7 @@ void loop() {
     currentMode = MODE_OFF;
   }
 
-  // 5. Dual Magnetic Float Switches (D8 High / D9 Low, 50ms contact debounce)
+  // 5. Dual Magnetic Float Switches (D51 High / D50 Low, 50ms contact debounce)
 #if ENABLE_FLOAT_SENSORS
   updateFloatPin(FLOAT_HIGH_PIN, floatHighRaw, floatHighStable, floatHighLastChangeMs, now);
   updateFloatPin(FLOAT_LOW_PIN, floatLowRaw, floatLowStable, floatLowLastChangeMs, now);
@@ -693,9 +693,9 @@ void loop() {
   if (currentMode == MODE_OFF || pumpLeakDetected) {
     forceAllOff();
   } else {
-    // 3-sensor dual-guard arbitration (A9 analog probe + D8 High float + D9 Low float):
-    // - High/overflow stop (Pump 1 IN):  A9 >= inPumpStopAdc OR D8 == HIGH (FULL / ANOMALY)
-    // - Critical dry stop (Heater & P2): A9 <= outPumpStopAdc OR D9 == LOW (EMPTY / ANOMALY)
+    // 3-sensor dual-guard arbitration (A9 analog probe + D51 High float + D50 Low float):
+    // - High/overflow stop (Pump 1 IN):  A9 >= inPumpStopAdc OR D51 == HIGH (FULL / ANOMALY)
+    // - Critical dry stop (Heater & P2): A9 <= outPumpStopAdc OR D50 == LOW (EMPTY / ANOMALY)
     // - Low-water throttle (Pump 2 PWM): A9 <= waterDryThreshold (445)
     bool effectiveWaterCrit = waterCriticalLow || floatLowTripped;
     bool effectiveWaterLow  = waterDepleted || effectiveWaterCrit;

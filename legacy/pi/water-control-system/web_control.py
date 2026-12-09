@@ -1220,7 +1220,7 @@ def control_api():
         water_adc = -1
     out_stop_thr = int(current_data.get('out_stop_thr', OUT_PUMP_STOP_ADC))
     in_stop_thr = int(current_data.get('in_stop_thr', IN_PUMP_STOP_ADC))
-    # Heater shares the OUT pump's critical-dry cutoff (A9 <= out_stop_thr OR D9 float low/anomaly).
+    # Heater shares the OUT pump's critical-dry cutoff (A9 <= out_stop_thr OR D50 float low/anomaly).
     float_dry = bool(current_data.get('float_enabled')) and (
         bool(current_data.get('float_low')) or bool(current_data.get('float_anomaly'))
     )
