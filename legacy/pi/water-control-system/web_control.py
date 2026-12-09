@@ -1095,8 +1095,8 @@ def log_data_to_csv():
     except Exception:
         pass
 
-
-threading.Thread(target=disable_wifi_client_and_stop_hotspot, daemon=True).start()
+# Disabled for WiFi
+# threading.Thread(target=disable_wifi_client_and_stop_hotspot, daemon=True).start()
 threading.Thread(target=start_download_server, daemon=True).start()
 threading.Thread(target=clock_sync_worker, daemon=True).start()
 threading.Thread(target=telemetry_worker, daemon=True).start()
