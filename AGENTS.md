@@ -14,7 +14,6 @@ The following tools must be available in your terminal:
 
 - `bun`: https://bun.com/docs/installation
 - `pio`: https://docs.platformio.org/en/latest/core/installation/methods/installer-script.html
-- `uv`: https://docs.astral.sh/uv/getting-started/installation
 
 Check their availability before starting work. Install missing prerequisites using their official instructions.
 
@@ -27,6 +26,7 @@ The following rules are mandatory for all agents.
 - ALWAYS document subsystems.
 - When a decision needs to be made, ask the user first. Present the available options and their pros and cons before asking them to choose.
 - Before starting work, check the Git working tree and ensure you are working with the latest remote code. Do not overwrite local changes or resolve divergent branches without consulting the user.
+- Work only on the single `master` branch; do not create separate branches or Git worktrees, as there are not enough people working on this project to warrant them.
 - NEVER commit anything unless the user explicitly authorizes it.
 - Never add AI attribution to commit messages.
 - Never read or modify any `.env` file. `.env.example` is allowed.
@@ -80,69 +80,9 @@ Updated at YYYY-MM-DD-HH:MM.
 
 When updating an existing generated document, update its contents and footer accordingly. Do not ask the user for clarification merely to revise documentation.
 
-#### Graphify
-
-Graphify is a local CLI tool that builds and queries a knowledge graph of the codebase. It is not an MCP dependency. Use its CLI directly to understand architecture and dependencies without repeatedly reading unrelated source files.
-
-**Installation**
-
-The PyPI package is named `graphifyy` (two `y`s), while its executable is named `graphify`.
-
-If Graphify is not installed, install it with:
-
-```bash
-uv tool install graphifyy
-```
-
-Verify its availability:
-
-```bash
-graphify --help
-```
-
-**Usage**
-
-1. Build or refresh the codebase graph:
-
-   ```bash
-   graphify update .
-   ```
-
-2. Ask architectural questions and explore relevant relationships:
-
-   ```bash
-   graphify query "How does the data flow through the backend?"
-   ```
-
-3. Inspect a specific component and its connections:
-
-   ```bash
-   graphify explain "ComponentName"
-   ```
-
-4. Trace the shortest dependency path between two components:
-
-   ```bash
-   graphify path "ComponentA" "ComponentB"
-   ```
-
-5. The default graph is stored in `graphify-out/graph.json`. CLI queries read from this graph.
-
-**Rules for Using Graphify**
-
-- Query Graphify before performing broad source-code searches.
-- Use `query` to understand architecture and locate relevant components.
-- Use `explain` to understand a specific component and its immediate relationships.
-- Use `path` to trace dependencies between components.
-- Use the graph's file and line references to locate the relevant source code.
-- Verify important findings against the actual source code. Graph relationships may be inferred or ambiguous.
-- Refresh the graph after significant code changes.
-- Before committing, run `graphify update .` to ensure the graph reflects the latest code.
-
 ### Context Management
 
 - Do not explore unrelated files, it will bloat your context.
-- Prefer Graphify queries over broad file searches when exploring code relationships.
 - Read source files only after establishing which files are relevant.
 - Do not open entire documentation directories. Read only the documents necessary for the current task.
 - When running raw commands, a lot of the text will be mostly noise. Greatly utilize `tail` or `grep` to filter out unnecessary output.
